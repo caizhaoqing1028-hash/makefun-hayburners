@@ -27,7 +27,7 @@ fast, but it gives you nothing.
   and burns the longer for it. The same hay is the leader's speed and the leader's wall.
 - **The leader pays the drag, the chasers ride the lane.** That is the whole catch-up. No kart has a
   hidden top speed.
-- **Short cuts are overgrown gaps in the hedge.** No sign points at them, but violet flowers grow
+- **Shortcuts are overgrown gaps in the hedge.** No sign points at them, but violet flowers grow
   nowhere else. The first one through loses time and finds a wide deck hanging inside; from then on
   the gap is open to everybody.
 - **A hit throws you round exactly once.** Your reel mows a crop circle while you go, and the hay is yours.

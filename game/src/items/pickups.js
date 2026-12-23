@@ -5,7 +5,7 @@ const REACH = 1.7;
 const EMPTY_SECONDS = 3.2;
 
 export class Pickups {
-  /** A time trial has no rows of hoops, only what hangs in the short cuts. */
+  /** A time trial has no rows of hoops, only what hangs in the shortcuts. */
   constructor(track, dice, rows = true) {
     this.hoops = [];
     for (const row of rows ? track.plan.pickups : []) {

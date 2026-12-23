@@ -86,12 +86,12 @@ export class RaceHud {
     this.say(name, 2.4, lead > 0 ? 'got' : 'ouch', `${Math.abs(lead).toFixed(2)} s ${lead > 0 ? 'ahead of' : 'behind'} your ghost`);
   }
 
-  /** Whoever comes first pays for the short cut and opens it to all the others. */
+  /** Whoever comes first pays for the shortcut and opens it to all the others. */
   #found(gap) {
     const { field } = this.race;
     const cut = gap.samples.filter((p) => field.isCut(p[0], p[1])).length / gap.samples.length;
     const news = this.alone ? 'cut it once and it stays open' : cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open';
-    this.say('Short cut found!', 2.4, 'find', `${gap.name}: ${news}`);
+    this.say('Shortcut found!', 2.4, 'find', `${gap.name}: ${news}`);
   }
 
   draw(dt) {

@@ -33,7 +33,7 @@ for (const track of TRACKS) {
   });
 }
 
-test('there is nothing to pick up in a time trial but what hangs in the short cuts', () => {
+test('there is nothing to pick up in a time trial but what hangs in the shortcuts', () => {
   const race = new KartRace({ track: TRACKS[0], drivers: [SCARECROWS[0]], hero: 0 });
   assert.equal(race.pickups.hoops.length, TRACKS[0].gaps.length);
 });

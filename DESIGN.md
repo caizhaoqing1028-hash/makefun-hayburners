@@ -110,7 +110,7 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 | karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 2, smoke over those who stoke their first bale |
 | a finish you can cross first | picture 4: Burl first through the gantry at 2:06.75, Gourdon 0.90 s behind |
 | lines worth learning, comebacks | picture 1: the lanes mown so far; picture 4: from 8th on the grid to 1st |
-| short cuts you find by trying | picture 1: through the hole in the hedge, first to mow Goldfinch Row; the map draws only gaps already mown |
+| shortcuts you find by trying | picture 1: through the hole in the hedge, first to mow Goldfinch Row; the map draws only gaps already mown |
 | drift, boost | picture 4: hay burning out of both chimneys; picture 3: the marks the wheels leave |
 | hits spin exactly once | picture 3: one crop circle, the bees flying off, and who sent them |
 | clear edges, karts by colour, items read before they hit | all four |

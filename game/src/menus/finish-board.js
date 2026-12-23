@@ -1,9 +1,9 @@
-// After the line: from which place to which, time, laps, short cuts found, and what everyone else did.
+// After the line: from which place to which, time, laps, shortcuts found, and what everyone else did.
 import { clockText, ordinal } from '../hud/race-hud.js';
 import { drawHead } from './head-badges.js';
 import { POINTS } from '../race/three-field-cup.js';
 
-/** Names the short cuts already found and gives the clue to the rest: only gaps grow violet flowers. */
+/** Names the shortcuts already found and gives the clue to the rest: only gaps grow violet flowers. */
 function waysFound(gaps, found) {
   const names = gaps.filter((_, i) => found[i]).map((gap) => `<b>${gap.name}</b>`);
   const left = gaps.length - names.length;
@@ -38,7 +38,7 @@ export class FinishBoard {
           <div class="gap">${ghost ? `<dt>${won ? 'Ahead by' : 'Behind by'}</dt><dd>${Math.abs(lead).toFixed(2)} s</dd>` : ''}</div>
         </dl>
         <ul class="laps">${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">Lap ${i + 1}<b>${clockText(t)}</b></li>`).join('')}</ul>
-        <p class="ways">Short cuts found: ${waysFound(race.track.gaps, found)}</p>
+        <p class="ways">Shortcuts found: ${waysFound(race.track.gaps, found)}</p>
         <ol class="table"></ol>
         <div class="go">${cup ? `<button class="next">${cup.last ? 'See the cup' : 'Next field'}</button>` : '<button class="again">Race again</button>'}<button class="leave">Leave</button></div>
       </section>`;
