@@ -165,11 +165,11 @@ export class RaceHud {
     const { along, done } = kart.laps;
     if (this.calling > 0 || helper?.kind !== 'moorfire' || helper.worth(along) === 1) return;
     if (along > track.length * 0.95) return; // the lap call is about to speak
-    const last = done === lapsToRun - 1 && along > track.length * 0.83;
+    const last = done === lapsToRun - 1 && along > track.length * 0.87;
     if (last ? this.lastFire : this.firstFire) return;
     this.firstFire = true;
     this.lastFire = last;
-    const worth = kart.rack.bales ? 'drive through: all your hay, one big boost' : 'mow some hay to burn in it';
+    const worth = kart.rack.bales ? 'all the hay you mowed, one big boost' : 'mow some hay to burn in it';
     this.say(last ? 'One last fire!' : 'Fire ahead!', 2.4, 'fire rule', worth);
   }
 
