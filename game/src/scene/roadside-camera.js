@@ -69,12 +69,16 @@ export class RoadsideCamera {
       this.camera.fov = rival ? 52 : 56;
       this.shifted = { x: this.shift.x + (rival ? 0.035 : 0), y: this.shift.y };
       this.age = 0;
+      this.far = Infinity;
     }
     this.age += dt;
     this.look.lerp(this.#winner(kart), 1 - Math.exp(-15 * dt));
     this.camera.position.copy(this.spot);
     this.#aim();
-    return this.age < 1.5 && Math.hypot(kart.x - this.spot.x, kart.z - this.spot.z) > 3.7;
+    const far = Math.hypot(kart.x - this.spot.x, kart.z - this.spot.z);
+    const gone = far > this.far;
+    this.far = far;
+    return this.age < 1.5 && far > 3.7 && !gone;
   }
 
   /** Where to look at the line: at the winner, or between him and the kart on his tail. */
