@@ -57,21 +57,31 @@ export class RoadsideCamera {
     this.#aim();
   }
 
-  /** Stands on the road just past the line and watches a kart come through the gantry. True while it does. */
-  home(kart, dt) {
+  /** Stands on the road just past the line and watches a kart come through the gantry. True while it does.
+   *  A `rival` beaten by a nose comes home in the same picture. */
+  home(kart, dt, rival = null) {
     if (!this.spot) {
-      const p = this.track.place(kart.laps.along + 11.5, kart.side + (kart.side > 0 ? -3.3 : 3.3));
+      this.rival = rival;
+      const hand = Math.sign((rival ? rival.side : 0) - kart.side) || 1;
+      const p = this.track.place(kart.laps.along + (rival ? 13.6 : 11.5), kart.side + hand * (rival ? Math.max(3.3, Math.abs(rival.side - kart.side) + 0.6) : 3.3));
       this.spot = new THREE.Vector3(p.x, p.y + 1.15, p.z);
-      this.look.set(kart.x, kart.y + 1.5, kart.z);
-      this.camera.fov = 56;
-      this.shifted = { ...this.shift };
+      this.look.copy(this.#winner(kart));
+      this.camera.fov = rival ? 52 : 56;
+      this.shifted = { x: this.shift.x + (rival ? 0.035 : 0), y: this.shift.y };
       this.age = 0;
     }
     this.age += dt;
-    this.look.lerp(new THREE.Vector3(kart.x, kart.y + 1.5, kart.z), 1 - Math.exp(-15 * dt));
+    this.look.lerp(this.#winner(kart), 1 - Math.exp(-15 * dt));
     this.camera.position.copy(this.spot);
     this.#aim();
     return this.age < 1.5 && Math.hypot(kart.x - this.spot.x, kart.z - this.spot.z) > 3.7;
+  }
+
+  /** Where to look at the line: at the winner, or between him and the kart on his tail. */
+  #winner(kart) {
+    const at = new THREE.Vector3(kart.x, kart.y + 1.5, kart.z);
+    if (this.rival) at.lerp(new THREE.Vector3(this.rival.x, this.rival.y + 1.5, this.rival.z), 0.4);
+    return at;
   }
 
   /** Walks slowly round a kart, face first: the one picked at the gate, or one that has finished. */

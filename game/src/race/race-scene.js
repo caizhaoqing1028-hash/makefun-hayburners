@@ -121,6 +121,12 @@ export class RaceScene {
     this.#film(race.karts[this.focus], this.poses[this.focus], dt);
   }
 
+  /** The kart that comes home right behind this one, if there is one within a few lengths. */
+  #onHisTail(kart) {
+    const near = this.race.karts.filter((k) => k !== kart && kart.laps.total - k.laps.total > 0 && kart.laps.total - k.laps.total < 9);
+    return near.sort((a, b) => b.laps.total - a.laps.total)[0] ?? null;
+  }
+
   /** Points the chosen camera at the watched kart, lights what it sees and draws the frame. */
   #film(kart, pose, dt) {
     const seen = { ...pose, looping: kart.spin.busy ? kart.spin.way : 0, heading: kart.heading, speed: kart.speed, lean: kart.lean, drift: kart.drift, air: kart.air, kerb: kart.kerb, rack: kart.rack, laps: kart.laps };
@@ -132,7 +138,7 @@ export class RaceScene {
       this.rush += ((kart.rack.burning > 0 ? 1 : 0) - this.rush) * Math.min(1, dt * 7);
       rush = this.rush * (this.chase.stand === 'behind' ? 0.35 : 1);
     } else if (this.view === 'pass') this.roadside.pass(seen, dt);
-    else if (this.view === 'home') this.view = this.roadside.home({ ...seen, side: kart.side }, dt) ? 'home' : 'circle';
+    else if (this.view === 'home') this.view = this.roadside.home({ ...seen, side: kart.side }, dt, this.#onHisTail(kart)) ? 'home' : 'circle';
     else this.roadside.circle(seen, this.race.track, dt);
     const riding = this.view === 'chase' && !waiting;
     const { camera } = riding ? this.chase : this.roadside;

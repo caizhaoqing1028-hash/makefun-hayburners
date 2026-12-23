@@ -9,7 +9,7 @@ function waysFound(gaps, found, clue = 'violet flowers') {
   const names = gaps.filter((_, i) => found[i]).map((gap) => gap.name);
   const left = gaps.length - names.length;
   if (!names.length) return `No shortcut found yet: look by the ${clue}`;
-  return `<b>${names.length} shortcut${names.length > 1 ? 's' : ''} found</b> ${names.join(' and ')}${left ? `, ${left} more by ${clue}` : ''}`;
+  return `<b>${names.length} shortcut${names.length > 1 ? 's' : ''} found</b><span>${names.join(' and ')}${left ? `, ${left} more by ${clue}` : ''}</span>`;
 }
 
 const big = (place) => `${place}<i>${ordinal(place)}</i>`;
