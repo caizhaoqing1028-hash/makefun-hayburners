@@ -47,6 +47,25 @@ you cut yourself is the reward.
   the sparks at the rear wheels, release burns up to that many bales.
 - A hit is one small loop, once, back to where it began, and then a short shield.
 
+## What the player reads
+
+The picture belongs to the race, so everything written stands at the edge and has one question to answer:
+
+| Sign | Question |
+|---|---|
+| the order, with heads | who is in front, by how many seconds, and what may come flying from whom |
+| the dial | how fast is the ground I am on: wild growth, standing growth, cut lane, burning hay |
+| the rack | how many bales can I burn or drop |
+| the map | which lanes are cut by now, and how many shortcuts are still a question mark |
+
+Places and reading never change from field to field. What the signs are made of does: a picket fence
+with daisies in the meadow, tied feed sacks and wheat at Harvest Mile, lit paper lanterns in the fen,
+slate with heath fire in its cracks on the moor. `hud/land-signs.js` paints them, no picture files.
+
+The rule has to be seen on the ground as well. Standing growth reaches the axles, the reel leaves short
+stubble combed the way it went, and a warning on the ground stands up as a low fence of light, because
+from a driver's seat a flat ring is only a line.
+
 ## Drivers
 
 Scarecrows whose heads are things found in a shed. Each has a coachwork to match, so a kart is known
@@ -114,12 +133,12 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 
 | Named in the criteria | Where to see it |
 |---|---|
-| track, items, lap counter | picture 1: road, kerb and stone wall, a rain cloud and a straw roller hanging in their hoops, bees just picked up and in hand, LAP 1/3 |
-| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 2, smoke over those who stoke their first bale |
+| track, items, lap counter | picture 1: road and kerb through the heather, a straw roller and a bramble seed hanging in their hoops, a wide deck just picked up and in hand, LAP 1/3 |
+| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, all eight by name, the count at 2, smoke over those who stoke their first bale |
 | a finish you can cross first | picture 4: Burl first through the gantry at 2:10.87, Pail 0.06 s behind and still in the picture |
-| lines worth learning, comebacks | picture 1: the lane mown so far, the line Burl cuts beside it, and what that is worth in one short sentence; picture 4: the chart of the race, from 8th on the grid to 1st |
-| shortcuts you find by trying | picture 4: one found, by name, and the clue to the other; the map draws only gaps already mown |
-| drift, boost | picture 1: three karts sideways, sparks at the second heat; picture 4: hay burning out of both chimneys |
+| lines worth learning, comebacks | picture 1: the lanes of the first two and the line Burl cuts between them, 0.2 s behind, and what that is worth in one short sentence; picture 4: the chart of the race, from 8th on the grid to 1st |
+| shortcuts you find by trying | pictures 1 to 3: two question marks under the map; picture 4: one found, by name, and the clue to the other |
+| drift, boost | picture 1: Burl sideways, gold sparks at the second heat, three bales loaded; picture 4: hay burning out of both chimneys |
 | hits spin exactly once | picture 3: one crop circle, the bees flying off, and Gourdon, who sent them, driving past |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |

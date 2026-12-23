@@ -6,7 +6,7 @@
 [![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
-![First lap on Cinder Moor: Burl slides into the standing heather and cuts a line of his own towards the hoops, bees in hand, with Nip and Rosie throwing sparks ahead of him](screenshots/1-cover.jpg)
+![First lap on Cinder Moor: two tenths behind the leader, Burl slides through the standing heather and mows a line of his own between Potts and Rosie, a wide deck in hand and a roller hanging in the next hoop](screenshots/1-cover.jpg)
 
 Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a mowing
 reel on the nose, and whoever drives somewhere first cuts the road open for everybody else.
@@ -64,6 +64,11 @@ node serve.ts        # then open http://localhost:8080
 On the moor the fire is also your match: **drive through it and every bale on the rack is lit at once.**
 In front of it is the last hay, behind it is only speed, and on the last lap it stands across the last
 straight. So the race is decided by who still has hay to burn when they get there.
+
+Each field makes its signs of what grows or lies there: daisied pickets, feed sacks with wheat, paper
+lanterns, slate with embers in the cracks. They always hang in the same places and read the same way:
+who is where and how many seconds back, what everybody holds, how fast the ground under you is, how
+much hay is left to burn, and which gaps nobody has opened yet.
 
 Race one field, all four for the cup, or take a **time trial**: nobody else on the road, so every lane
 is your own, and the ghost of your best race drives beside you.

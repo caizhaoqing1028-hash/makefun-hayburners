@@ -4,8 +4,8 @@
 |---|---|---|---|
 | Karts, drivers, reels, bales | `game/assets/karts.glb` | modelled for this game by `art/karts.py` and `art/kart_shells.py` in Blender | MIT, as the rest of this repository |
 | Trees, fences, gantry, sheep, crows, combine, items | `game/assets/valley.glb` | modelled for this game by `art/valley.py` in Blender | MIT |
-| Barn, mills, elevator, stands, boats | `game/assets/landmarks.glb` | modelled for this game by `art/landmarks.py` in Blender | MIT |
-| Viaduct, standing stones, round tower, crags, pines | `game/assets/moor.glb` | modelled for this game by `art/moor.py` in Blender | MIT |
+| Barn, mills, elevator, stands, boats, the giant straw cock, heron and hare | `game/assets/landmarks.glb` | modelled for this game by `art/landmarks.py` in Blender | MIT |
+| Viaduct, standing stones, round tower, crags, pines, the giant scarecrow | `game/assets/moor.glb` | modelled for this game by `art/moor.py` in Blender | MIT |
 | Ground, grass, fire, sky, water, enamel, straw | drawn in the browser by `game/src/scene/` | written for this game | MIT |
 | Music and every sound | made in the browser by `game/src/sound/` | the four tunes were written for this game | MIT |
 | three.js r188 | `game/vendor/three.min.js` | https://threejs.org | MIT, Copyright 2010-2026 three.js authors |

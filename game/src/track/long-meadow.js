@@ -43,6 +43,7 @@ export const longMeadow = {
     { what: 'lavender', x: -86, z: 74, wide: 44, deep: 50, turn: 0.4, row: 1.7, gap: 0.8 },
   ],
   scenery: [
+    { what: 'strawhare', x: -118, z: -24, turn: 2.5, size: 1.1 },
     { what: 'windmill', x: 76, z: -62, turn: -2.4, size: 1.7 }, { what: 'grandstand', x: -36, z: -98, turn: Math.PI }, { what: 'grandstand', x: -52, z: -97, turn: Math.PI },
     { what: 'silo', x: -14, z: 46, size: 1.1 }, { what: 'silo', x: -9, z: 41, size: 1.1 }, { what: 'cottage', x: 66, z: 42, turn: 2.4 }, { what: 'willow', x: 12, z: 82, turn: 1 }, { what: 'willow', x: -22, z: 86, size: 0.9 },
     { what: 'rowboat', x: -8, z: 72, turn: 0.8, afloat: 0.9 }, { what: 'hayrick', x: 10, z: -84 }, { what: 'hayrick', x: 2, z: -88 }, { what: 'hayrick', x: 146, z: -80 },

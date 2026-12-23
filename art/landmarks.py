@@ -571,10 +571,51 @@ def strawheron():
     return join(p, "strawheron")
 
 
-made = [bigbarn(), elevator(), watertower(), balepile(), squarestack(), sunflower(), lavender(), cattails(), patchpumpkin(), *watermill(), stilthouse(), willow(), rowboat(), grandstand(), tractor(), duck(), scarepost(), harvestcock(), strawheron()]
-REACH = {"harvestcock": 1.8, "strawheron": 1.4, "bigbarn": 2.6, "elevator": 2.0, "watertower": 1.0, "watermill": 1.6, "stilthouse": 1.2, "willow": 1.4, "grandstand": 1.2, "tractor": 0.5, "watermill_wheel": 0.5, "balepile": 0.7, "squarestack": 0.6}
+def strawhare():
+    """The straw hare of the meadow, sitting up with a daisy as tall as himself. One ear never stands."""
+    p = [box((9.0, 8.6, 0.5), (0, 0.2, 0.3), "wood", 0.06, 1), box((7.6, 7.2, 0.5), (0, 0.2, 0.8), "wood", 0.06, 1)]
+    p.append(ball(1, (0, 0.8, 5.0), "thatch", (2.75, 3.0, 4.4), 4, rot=(0.12, 0, 0), wobble=0.03, seed=2))
+    p.append(ball(1, (0, -0.6, 7.3), "straw", (2.1, 2.0, 2.9), 3, wobble=0.03, seed=3))
+    p.append(ball(1, (0, 3.9, 2.5), "cream", (1.25, 1.2, 1.2), 3, wobble=0.09, seed=8))
+    for s in (-1, 1):
+        p.append(ball(1, (s * 2.15, 1.0, 3.1), "thatch", (1.55, 2.9, 2.35), 3, wobble=0.03, seed=4 + s))
+        p.append(ball(1, (s * 2.0, -2.5, 1.65), "straw", (0.85, 2.3, 0.65), 3, seed=6 + s))
+        p.append(ball(0.2, (s * 1.02, -3.02, 12.55), "button", (0.6, 0.8, 1.15), 2))
+        p.append(ball(0.36, (s * 0.98, -2.9, 12.5), "cream", (0.6, 0.75, 1.25), 2))
+        p.append(ball(0.42, (s * 1.12, -2.85, 11.55), "blush", (0.7, 0.5, 0.8), 2))
+        for k in range(3):
+            p.append(straw((s * 0.6, -3.75, 11.15 + 0.16 * k), (s, -0.25, -0.12 + 0.2 * k), 3, 1.9, 0.12, seed=500 + k + 9 * s, thick=0.045))
+    # head, muzzle, two teeth, ears
+    p.append(ball(1, (0, -1.35, 11.9), "thatch", (1.65, 2.05, 1.7), 4, wobble=0.02, seed=5))
+    p.append(ball(1, (0, -3.0, 11.3), "cream", (0.95, 0.95, 0.72), 3))
+    p.append(ball(0.3, (0, -3.9, 11.72), "hood", (1.2, 0.8, 0.8), 2))
+    p.append(box((0.52, 0.14, 0.62), (0, -3.72, 10.6), "cream", 0.05, 1))
+    p.append(tube([(-0.7, -0.9, 13.2), (-0.95, -0.7, 15.4), (-1.15, -0.6, 17.6), (-1.2, -0.7, 19.4)], 0.6, "thatch", 14, radii=[0.5, 0.82, 0.74, 0.1], sub=6))
+    p.append(tube([(-0.74, -1.35, 13.6), (-0.97, -1.28, 15.4), (-1.15, -1.16, 17.4), (-1.18, -0.98, 18.5)], 0.4, "blush", 10, radii=[0.12, 0.44, 0.38, 0.05], sub=5))
+    p.append(tube([(0.7, -0.9, 13.2), (1.05, -0.8, 15.3), (1.7, -0.95, 17.0), (3.0, -1.35, 17.1), (3.9, -1.75, 15.6)], 0.6, "thatch", 14, radii=[0.5, 0.8, 0.7, 0.68, 0.12], sub=6))
+    # cord at neck and waist, tufts at the breast
+    for y, z, wide, deep in ((-0.95, 10.2, 1.72, 1.72), (0.75, 4.6, 2.84, 3.12)):
+        p.append(tube([(wide * math.cos(a), y + deep * math.sin(a), z) for a in (2 * pi * k / 18 for k in range(18))], 0.15, "barnred", 7, closed=True, sub=3))
+    for k in range(34):
+        a = -pi / 2 + (k / 33 - 0.5) * 4.6
+        p.append(straw((1.6 * math.cos(a), -0.9 + 1.6 * math.sin(a), 10.0), (math.cos(a) * 0.55, math.sin(a) * 0.55, -1), 6, 1.5, 0.25, seed=540 + k, thick=0.06))
+    # both arms round the stalk of the daisy
+    p.append(tube([(3.0, -3.7, 0.9), (2.7, -3.75, 5.0), (2.55, -3.8, 9.0), (2.75, -3.9, 13.0)], 0.2, "duckhead", 9, radii=[0.26, 0.22, 0.2, 0.18], sub=5))
+    p.append(tube([(1.75, -1.0, 8.7), (2.75, -2.4, 7.6), (2.7, -3.75, 7.8)], 0.6, "thatch", 12, radii=[0.85, 0.62, 0.55], sub=5))
+    p.append(tube([(-1.75, -1.0, 8.6), (-1.5, -3.1, 7.0), (0.6, -4.0, 6.5), (2.5, -4.1, 6.7)], 0.6, "thatch", 12, radii=[0.85, 0.66, 0.56, 0.5], sub=5))
+    for k in range(13):
+        a = 2 * pi * k / 13
+        p.append(ball(1, (2.8 + 1.95 * math.cos(a), -4.15, 13.6 + 1.95 * math.sin(a)), "cream", (1.15, 0.14, 0.46), 2, rot=(0, -a, 0)))
+    p.append(ball(1, (2.8, -4.3, 13.6), "hazard", (1.0, 0.5, 1.0), 3))
+    for s in (-1, 1):
+        p.append(ball(1, (2.8 + s * 1.0, -3.75, 3.4 + 0.8 * s), "duckhead", (1.15, 0.12, 0.4), 2, rot=(0, -s * 0.6, 0)))
+    return join(p, "strawhare")
+
+
+made = [bigbarn(), elevator(), watertower(), balepile(), squarestack(), sunflower(), lavender(), cattails(), patchpumpkin(), *watermill(), stilthouse(), willow(), rowboat(), grandstand(), tractor(), duck(), scarepost(), harvestcock(), strawheron(), strawhare()]
+REACH = {"harvestcock": 1.8, "strawhare": 1.8, "strawheron": 1.4, "bigbarn": 2.6, "elevator": 2.0, "watertower": 1.0, "watermill": 1.6, "stilthouse": 1.2, "willow": 1.4, "grandstand": 1.2, "tractor": 0.5, "watermill_wheel": 0.5, "balepile": 0.7, "squarestack": 0.6}
 AIRY = {"watermill_wheel", "duck"}
 for ob in made:
-    soot([ob], reach=REACH.get(ob.name, 0.25), rays=16 if ob.name in ("bigbarn", "elevator", "willow", "harvestcock", "strawheron") else 24, floor=None if ob.name in AIRY else 0.0)
+    soot([ob], reach=REACH.get(ob.name, 0.25), rays=16 if ob.name in ("bigbarn", "elevator", "willow", "harvestcock", "strawheron", "strawhare") else 24, floor=None if ob.name in AIRY else 0.0)
 export(sys.argv[sys.argv.index("--") + 1])
 print("faces", {o.name: len(o.data.polygons) for o in made})
