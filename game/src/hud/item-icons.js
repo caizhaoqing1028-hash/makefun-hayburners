@@ -107,13 +107,28 @@ export function drawItemIcon(canvas, kind) {
   g.save();
   g.translate(s / 2, s / 2);
   g.scale(s / 220, s / 220);
-  g.fillStyle = kind ? PLATE[kind] : 'rgba(255,248,228,0.28)';
-  disc(g, 0, 0, 100);
-  g.lineWidth = 9;
-  g.strokeStyle = kind ? '#fff8e4' : 'rgba(255,248,228,0.75)';
-  g.beginPath();
-  g.arc(0, 0, 100, 0, 7);
-  g.stroke();
-  if (kind) DRAW[kind](g);
+  if (kind) {
+    g.fillStyle = PLATE[kind];
+    disc(g, 0, 0, 100);
+    g.lineWidth = 9;
+    g.strokeStyle = '#fff8e4';
+    g.beginPath();
+    g.arc(0, 0, 100, 0, 7);
+    g.stroke();
+    DRAW[kind](g);
+  } else emptyHoop(g);
   g.restore();
+}
+
+/** Nothing in hand: a bare hoop like those over the road, waiting for what hangs in the next one. */
+function emptyHoop(g) {
+  g.fillStyle = 'rgba(43,29,16,0.3)';
+  disc(g, 0, 0, 84);
+  g.lineWidth = 20;
+  for (let i = 0; i < 16; i++) {
+    g.strokeStyle = i % 2 ? '#fff8e4' : '#e8b84a';
+    g.beginPath();
+    g.arc(0, 0, 88, (i * Math.PI) / 8, ((i + 1.04) * Math.PI) / 8);
+    g.stroke();
+  }
 }
