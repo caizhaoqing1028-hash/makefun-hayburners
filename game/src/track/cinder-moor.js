@@ -9,7 +9,7 @@ export const cinderMoor = {
   hint: 'cross the fire',
   look: 'moor',
   laps: 3,
-  helper: { kind: 'moorfire', from: -164, home: 72 },
+  helper: { kind: 'moorfire', from: -164, home: 60 },
   road: [
     [28, 114, 2.6, 16], [-24, 116, 2.6, 16], [-76, 112, 3.4, 16], [-120, 94, 5.6, 15], [-143, 56, 8.4, 15],
     [-139, 12, 10.8, 14], [-120, -22, 11.6, 14], [-88, -30, 11.2, 14], [-62, -6, 9.8, 14], [-44, 28, 7.8, 14],

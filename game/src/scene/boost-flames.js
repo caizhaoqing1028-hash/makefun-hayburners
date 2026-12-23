@@ -2,7 +2,7 @@
 // and the light they throw on the ground behind the kart. The colour says how many bales went in.
 import * as THREE from '../../vendor/three.min.js';
 
-export const HEAT = ['#fff3cf', '#ff5a10', '#ffe23a', '#49b8ff']; // no step, then one, two and three bales: hotter and hotter
+export const HEAT = ['#fff3cf', '#ff4e10', '#ffc928', '#49b8ff']; // no step, then one, two and three bales: hotter and hotter
 const RAMPS = [
   ['#ffe9a0', '#ffb020', '#d9480a'],
   ['#ffd870', '#ff6c10', '#c82006'],

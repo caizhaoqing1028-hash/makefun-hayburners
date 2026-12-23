@@ -90,11 +90,11 @@ export class RaceSpectacle {
       else this.marks.lift(key);
       if (!sliding) continue;
       const step = driftStep(kart.driftTime);
-      if (Math.random() < dt * 46) this.fly.puff({ x, y: kart.y + 0.2, z, vx: Math.sin(kart.heading) * kart.speed * 0.25 - fz * hand * 1.2, vy: 1 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.25 + fx * hand * 1.2, colour: step ? HEAT[step] : this.look.dust, a: step ? 0.5 : 0.26, size: 0.5, grow: 2.5, life: 0.6, fall: -0.7, glow: step ? 0.35 : 0 });
+      if (Math.random() < dt * 46) this.fly.puff({ x, y: kart.y + 0.2, z, vx: Math.sin(kart.heading) * kart.speed * 0.25 - fz * hand * 1.2, vy: 1 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.25 + fx * hand * 1.2, colour: step ? HEAT[step] : this.look.dust, a: step ? 0.36 : 0.26, size: 0.45, grow: 2.1, life: 0.55, fall: -0.7, glow: step ? 0.4 : 0 });
       if (step > 0) {
         for (let n = 0; n < 4; n++) {
           if (Math.random() > dt * 62) continue;
-          this.fly.puff({ x, y: kart.y + 0.12, z, vx: Math.sin(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 - fz * hand * 3, vy: 2 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 + fx * hand * 3, colour: HEAT[step], a: 1, size: 0.15 + step * 0.03, life: 0.42, fall: 12, glow: 1 });
+          this.fly.puff({ x, y: kart.y + 0.12, z, vx: Math.sin(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 - fz * hand * 3, vy: 2 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 + fx * hand * 3, colour: HEAT[step], a: 1, size: 0.04 + step * 0.01, streak: 0.055, life: 0.45, fall: 12, glow: 1 });
         }
       }
     }
@@ -134,7 +134,7 @@ export class RaceSpectacle {
       const hand = Math.random() < 0.5 ? -1 : 1;
       const x = kart.x + Math.sin(back) * 1.6 + Math.cos(back) * hand * 0.41;
       const z = kart.z + Math.cos(back) * 1.6 - Math.sin(back) * hand * 0.41;
-      this.fly.puff({ x, y: kart.y + 0.75, z, vx: Math.sin(kart.heading) * kart.speed * 0.5 + (Math.random() - 0.5) * 3, vy: 1 + Math.random() * 3, vz: Math.cos(kart.heading) * kart.speed * 0.5 + (Math.random() - 0.5) * 3, colour: pick([HEAT[kart.rack.heat], '#ffb62e']), a: 1, size: 0.13, life: 0.6, fall: 3, glow: 1 });
+      this.fly.puff({ x, y: kart.y + 0.75, z, vx: Math.sin(kart.heading) * kart.speed * 0.5 + (Math.random() - 0.5) * 3, vy: 1 + Math.random() * 3, vz: Math.cos(kart.heading) * kart.speed * 0.5 + (Math.random() - 0.5) * 3, colour: pick([HEAT[kart.rack.heat], '#ffb62e']), a: 1, size: 0.045, streak: 0.045, life: 0.6, fall: 3, glow: 1 });
       this.fly.puff({ x, y: kart.y + 0.8, z, vx: 0, vy: 1.2, vz: 0, colour: '#6d6258', a: 0.3, size: 0.5, grow: 2, life: 0.7, fall: -0.8 });
     }
   }
@@ -165,7 +165,7 @@ export class RaceSpectacle {
         if (mine) camera.jolt(0.25);
         break;
       case 'singe':
-        for (let k = 0; k < 26; k++) this.fly.puff({ x: kart.x + (Math.random() - 0.5) * 1.6, y: kart.y + 0.3 + Math.random() * 0.8, z: kart.z + (Math.random() - 0.5) * 1.6, vx: Math.sin(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 5, vy: 1.5 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 5, colour: pick(['#ff7a1c', '#ffb62e', '#ffd98a']), a: 1, size: 0.1 + Math.random() * 0.08, life: 0.7 + Math.random() * 0.5, fall: 4, glow: 1 });
+        for (let k = 0; k < 26; k++) this.fly.puff({ x: kart.x + (Math.random() - 0.5) * 1.6, y: kart.y + 0.3 + Math.random() * 0.8, z: kart.z + (Math.random() - 0.5) * 1.6, vx: Math.sin(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 5, vy: 1.5 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 5, colour: pick(['#ff7a1c', '#ffb62e', '#ffd98a']), a: 1, size: 0.04 + Math.random() * 0.03, streak: 0.045, life: 0.7 + Math.random() * 0.5, fall: 4, glow: 1 });
         break;
       case 'cough':
         for (let k = 0; k < 7; k++) this.fly.puff({ x: kart.x - Math.sin(kart.facing) * 1.2, y: kart.y + 0.75, z: kart.z - Math.cos(kart.facing) * 1.2, vx: Math.sin(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 2, vy: 1.4 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 2, colour: '#3a3430', a: 0.55, size: 0.35, grow: 1.8, life: 0.7, fall: -1 });

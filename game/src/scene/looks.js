@@ -97,7 +97,7 @@ export const LOOKS = {
     kerb: ['#fff7e8', '#10a89f'],
     edge: 'stones',
     wall: ['#a89cae', '#bdb0b8', '#8f8698', '#c4b8a4', '#9a9a7a'],
-    leaf: ['#2c4038', '#5a7048'],
+    leaf: ['#33503c', '#7d8a4c'],
     map: { stand: '#9a3fa4', cut: '#ffe2a8', ash: '#4a3f48', fire: '#ff7a1c' },
     quilt: ['#83437f', '#5c305f', '#8c5a3c', '#54502c', '#9d5c8c', '#3d2a3c'],
     hedge: '#2c202c',

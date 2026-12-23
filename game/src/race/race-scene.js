@@ -117,7 +117,7 @@ export class RaceScene {
     this.helper.step(dt, this.time, this.fly);
     this.fireLine?.step(this.poses[this.focus], this.time);
     this.spectacle.step(dt, this.time, this.focus);
-    this.fly.step(dt);
+    this.fly.step(dt, this.camera.position);
     this.#film(race.karts[this.focus], this.poses[this.focus], dt);
   }
 
