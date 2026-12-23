@@ -168,6 +168,14 @@ function round(g, w, r, count, draw, start = 0) {
 
 const circle = (w, r) => Array.from({ length: 41 }, (_, k) => [w / 2 + r * Math.sin((k / 40) * TAU), w / 2 - r * Math.cos((k / 40) * TAU)]);
 
+/** What fills a wreath while the hand is empty: a plate of the land's own stuff with the ring of a hoop on it. */
+function plate(g, w, fill, ring, draw) {
+  trace(g, circle(w, 5.1));
+  paint(g, fill);
+  inside(g, draw);
+  thread(g, circle(w, 3.5), ring, 0.26, [0.72, 0.66]);
+}
+
 function leaf(g, long, lean, colour) {
   g.save();
   g.rotate(lean);
@@ -209,6 +217,10 @@ const meadow = {
     if (mine) daisy(g, w - 0.1, 0.1, 1.05);
   },
   wreath(g, w, h, { dice }) {
+    plate(g, w, shade(g, 0, h, '#ffffff', '#e9dcba'), '#4c9a2a', () => {
+      for (const x of [0.31, 0.5, 0.69]) thread(g, [[w * x, 0], [w * x, h]], 'rgba(43,29,16,0.6)', 0.14);
+      grain(g, w, h, 'rgba(130,95,40,0.22)', 16, dice, true);
+    });
     thread(g, circle(w, 5.5), INK, 0.62);
     thread(g, circle(w, 5.5), '#4c9a2a', 0.36);
     round(g, w, 5.5, 22, (k) => leaf(g, 1.5 + dice() * 0.5, (k % 2 ? 0.8 : -0.8) + dice() * 0.4, k % 3 ? '#5fae33' : '#3f8a24'));
@@ -288,6 +300,9 @@ const harvest = {
     wheat(g, w - 1, h * 0.7, 2.1, 1.7);
   },
   wreath(g, w, h, { dice }) {
+    const worn = g.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, 5.4);
+    ['#fbeac2', '#f0d49b', '#c68f49'].forEach((colour, k) => worn.addColorStop(k / 2, colour));
+    plate(g, w, worn, '#c33a22', () => weave(g, w, h));
     rope(g, circle(w, 5.35), 0.62);
     round(g, w, 5.35, 16, () => {
       g.rotate(1.12 + dice() * 0.3);
@@ -381,7 +396,12 @@ const fen = {
   rowLife(g, w, h, { mine }) {
     if (mine) tassel(g, w - 0.7, h - 0.7, 2.6, '#d8301f');
   },
-  wreath(g, w) {
+  wreath(g, w, h) {
+    const lit = g.createRadialGradient(w / 2, h / 2, 0.5, w / 2, h / 2, 5.4);
+    ['#fffbe6', '#ffe7a6', '#f08c2a'].forEach((colour, k) => lit.addColorStop(k / 2, colour));
+    plate(g, w, lit, '#b3321d', () => {
+      for (let y = 1.2; y < h; y += 1.3) thread(g, [[0, y - 0.2], [w / 2, y + 0.3], [w, y - 0.2]], 'rgba(150,72,10,0.34)', 0.11);
+    });
     rope(g, circle(w, 5.45), 0.72);
     round(g, w, 5.75, 7, (k) => {
       const [light, deep] = PAPERS[(k * 3 + 1) % 8];
@@ -465,6 +485,9 @@ const moor = {
     else if (i % 3 !== 1) crack(g, [[w - 0.1, h * (0.3 + dice() * 0.3)], [w - 0.75, h * 0.5], [w - 1.2, h * (0.3 + dice() * 0.5)]]);
   },
   wreath(g, w, h, { dice }) {
+    plate(g, w, shade(g, 0, h, '#8d7896', '#5d4b67', '#372a40'), '#ffb06a', () => {
+      for (let k = 0; k < 60; k++) dot(g, dice() * w, dice() * h, 0.05 + dice() * 0.16, dice() < 0.5 ? 'rgba(255,240,230,0.16)' : 'rgba(20,8,24,0.22)');
+    });
     thread(g, circle(w, 5.45), INK, 1.1);
     thread(g, circle(w, 5.45), '#5d4b66', 0.78);
     thread(g, circle(w, 5.32), 'rgba(255,240,230,0.35)', 0.14);

@@ -116,12 +116,6 @@ export function drawItemIcon(canvas, kind) {
     g.arc(0, 0, 100, 0, 7);
     g.stroke();
     DRAW[kind](g);
-  } else emptyHoop(g);
+  }
   g.restore();
-}
-
-/** Nothing in hand: the wreath round the plate waits for what hangs in the next hoop. */
-function emptyHoop(g) {
-  g.fillStyle = 'rgba(43,29,16,0.42)';
-  disc(g, 0, 0, 104);
 }

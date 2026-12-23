@@ -17,11 +17,11 @@ kbd { font: inherit; font-size: 0.85em; background: var(--cream); color: var(--i
 .place.bump { animation: bump 0.32s ease-out; }
 @keyframes bump { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .map { display: block; width: calc(var(--u) * 17); height: calc(var(--u) * 15.4); }
-.hand { position: absolute; right: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.2); width: calc(var(--u) * 11); height: calc(var(--u) * 11); transition: transform 0.18s; transform: scale(0.72); transform-origin: 100% 100%; }
+.hand { position: absolute; right: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.2); width: calc(var(--u) * 11); height: calc(var(--u) * 11); transition: transform 0.18s; transform: scale(0.8); transform-origin: 100% 100%; }
 .hand canvas:not(.backing) { width: 100%; height: 100%; filter: drop-shadow(0 0.2em 0.2em rgba(20, 24, 8, 0.55)); }
-.hand kbd { position: absolute; left: -0.4em; bottom: -0.1em; font-size: calc(var(--u) * 2.1); opacity: 0; }
+.hand kbd { position: absolute; left: 50%; bottom: 50%; transform: translate(-50%, 50%); font-size: calc(var(--u) * 2.9); }
 .hand.full { transform: scale(1); }
-.hand.full kbd { opacity: 1; }
+.hand.full kbd { left: -0.4em; bottom: -0.1em; transform: none; font-size: calc(var(--u) * 2.1); }
 .hay { display: block; width: calc(var(--u) * 9.9); height: calc(var(--u) * 6.8); margin: 0 auto; }
 .hay.burning { filter: drop-shadow(0 0 0.7em #ff7a12) brightness(1.12); }
 
