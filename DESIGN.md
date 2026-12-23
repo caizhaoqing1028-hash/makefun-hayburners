@@ -120,6 +120,6 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 | lines worth learning, comebacks | picture 1: heather still standing beside the lanes; picture 4: the chart of the race, from 8th on the grid to 1st |
 | shortcuts you find by trying | picture 4: two found, by name; the map draws only gaps already mown |
 | drift, boost | picture 1: two karts sideways, sparks at the second heat; picture 4: hay burning out of both chimneys |
-| hits spin exactly once | picture 3: one crop circle, and who sent the roller |
+| hits spin exactly once | picture 3: one crop circle, the bees flying off, and Gourdon, who sent them, driving past |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |
