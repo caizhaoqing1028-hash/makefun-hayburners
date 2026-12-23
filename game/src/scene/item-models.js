@@ -2,6 +2,7 @@
 import * as THREE from '../../vendor/three.min.js';
 
 export const ITEM_COLOURS = { roller: '#ffb01f', bramble: '#ff3d9a', bees: '#ffe11a', rain: '#3aa0ff', deck: '#ff4a26' };
+const SCATTER_SECONDS = 1.4;
 const BALE_ON_ROAD = 2.15; // times its size on the rack, so it reads from three lanes away
 const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['jar', 1.05], rain: ['cloud', 0.3], deck: ['deckarm', 0.62] };
 
@@ -107,6 +108,22 @@ export class ItemModels {
     return model;
   }
 
+  /** Bees that have stung somebody, or lost sight of him, fly apart. True while any are left. */
+  #scatter(model, dt, clock) {
+    const swarm = model.userData;
+    const { x, y, z, spin } = this.race.karts[swarm.prey];
+    if (spin.busy) model.position.set(x, y + 1.3, z);
+    swarm.gone = (swarm.gone ?? 0) + dt;
+    swarm.bees.forEach((bee, i) => {
+      const a = i * 2.4 + swarm.gone * 2.2;
+      const r = 0.6 + swarm.gone * (2.4 + (i % 3) * 0.9);
+      bee.position.set(Math.cos(a) * r, Math.sin(clock * 9 + i) * 0.2 + swarm.gone * 1.1, Math.sin(a) * r);
+      bee.rotation.y = -a;
+      bee.scale.setScalar(1.35 * Math.max(0.01, Math.min(1, (SCATTER_SECONDS - swarm.gone) * 3)));
+    });
+    return swarm.gone < SCATTER_SECONDS;
+  }
+
   step(dt, clock, fly) {
     const { race } = this;
     for (const h of this.hoops) {
@@ -154,6 +171,7 @@ export class ItemModels {
           bee.rotation.y = -a;
         });
         const prey = race.karts[thing.prey];
+        model.userData.prey = Math.max(0, thing.prey);
         sign.visible = prey && Math.hypot(prey.x - thing.x, prey.z - thing.z) < 26;
         if (prey) sign.position.set(prey.x, prey.y + 0.3, prey.z);
         sign.scale.setScalar(1.7 + Math.sin(clock * 14) * 0.2);
@@ -183,6 +201,7 @@ export class ItemModels {
       if (seen.has(id)) continue;
       model.userData.sign?.removeFromParent();
       model.userData.seed?.removeFromParent();
+      if (model.userData.bees && this.#scatter(model, dt, clock)) continue;
       model.removeFromParent();
       this.loose.delete(id);
     }
