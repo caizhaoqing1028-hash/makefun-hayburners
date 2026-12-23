@@ -67,7 +67,8 @@ export class FinishBoard {
     table.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, race.order[i].driver));
     const me = race.karts[race.hero].laps;
     const other = race.order[me.place === 1 ? 1 : 0].laps.finished;
-    if (other) this.root.querySelector('.gap').innerHTML = `<dt>${me.place === 1 ? 'Won by' : 'Behind first'}</dt><dd>${Math.abs(other - me.finished).toFixed(2)} s</dd>`;
+    const cents = (t) => Math.round(t * 100); // the gap between the two times as they are shown
+    if (other) this.root.querySelector('.gap').innerHTML = `<dt>${me.place === 1 ? 'Won by' : 'Behind first'}</dt><dd>${(Math.abs(cents(other) - cents(me.finished)) / 100).toFixed(2)} s</dd>`;
   }
 
   /** The end of a cup: the points, and who stands on the hay. */

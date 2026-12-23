@@ -116,7 +116,7 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 |---|---|
 | track, items, lap counter | picture 1: road, kerb and stone wall, a rain cloud and a straw roller hanging in their hoops, bees just picked up and in hand, LAP 1/3 |
 | karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 2, smoke over those who stoke their first bale |
-| a finish you can cross first | picture 4: Burl first through the gantry at 2:10.87, Pail 0.07 s behind and still in the picture |
+| a finish you can cross first | picture 4: Burl first through the gantry at 2:10.87, Pail 0.06 s behind and still in the picture |
 | lines worth learning, comebacks | picture 1: the lane mown so far and the heather Burl cuts beside it; picture 4: the chart of the race, from 8th on the grid to 1st |
 | shortcuts you find by trying | picture 4: one found, by name, and the clue to the other; the map draws only gaps already mown |
 | drift, boost | picture 1: three karts sideways, sparks at the second heat; picture 4: hay burning out of both chimneys |
