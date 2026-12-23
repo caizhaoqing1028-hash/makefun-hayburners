@@ -169,8 +169,8 @@ export class RaceHud {
     if (last ? this.lastFire : this.firstFire) return;
     this.firstFire = true;
     this.lastFire = last;
-    if (last) this.say('One last fire!', 2.4, 'fire', 'it lights every bale before the line');
-    else this.say('Fire ahead!', 2.2, 'fire', 'it lights every bale on the rack');
+    const worth = kart.rack.bales ? 'drive through: all your hay, one big boost' : 'mow some hay to burn in it';
+    this.say(last ? 'One last fire!' : 'Fire ahead!', 2.4, 'fire rule', worth);
   }
 
   draw(dt) {

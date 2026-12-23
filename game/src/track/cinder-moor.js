@@ -29,7 +29,7 @@ export const cinderMoor = {
     { along: 0.4, sides: [-3.8, 0, 3.8] },
     { along: 0.56, sides: [-4, 4] },
     { along: 0.7, sides: [-4, 0, 4] },
-    { along: 0.86, sides: [-4, 0, 4] },
+    { along: 0.925, sides: [-4, 0, 4] },
   ],
   clue: 'yellow gorse', // what grows in the gaps and nowhere else
   over: [{ what: 'viaduct', at: 0.097 }],
