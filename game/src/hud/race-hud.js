@@ -139,8 +139,9 @@ export class RaceHud {
     const { field, track } = this.race;
     const [across, along] = [Math.cos(kart.heading), Math.sin(kart.heading)];
     const laneBeside = [-4, -3, 3, 4].some((m) => field.isCut(kart.x - across * m, kart.z + along * m));
-    this.cutting = kart.drift && kart.mowing > 0.3 && laneBeside ? (this.cutting ?? 0) + dt : 0;
-    if (this.cutting < 1 || this.calling > 0) return;
+    const now = kart.drift && kart.mowing > 0.3 && laneBeside;
+    this.cutting = Math.max(0, (this.cutting ?? 0) + (now ? dt : -dt));
+    if (!now || this.cutting < 0.8 || this.calling > 0) return;
     this.lined = true;
     this.say('Your own line!', 2.4, 'got rule', track.plan.helper.kind === 'sprinklers' ? 'it stays cut until water brings it back' : 'what you cut stays cut');
   }

@@ -39,7 +39,7 @@ export class RaceScene {
     this.maps = new GrowthMaps(stage.renderer, race.track, race.field);
     this.sky = new SkyAndSun(this.scene, stage.renderer, this.look);
     this.scene.add(layGround(race.track, this.maps, this.look), chalkLines(race.track, this.look, race.karts.length), farHills(race.track, this.look));
-    this.blades = new GrowthBlades(this.maps, this.look, stage.quality.growth);
+    this.blades = new GrowthBlades(this.maps, this.look, race.track.place(0), stage.quality.growth);
     this.blades.uniforms.through.value.copy(this.sky.way);
     this.scene.add(this.blades.group);
     const puffs = new LeafPuffs(this.look, this.maps.shared.clock);

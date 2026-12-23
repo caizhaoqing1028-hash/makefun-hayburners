@@ -78,7 +78,7 @@ function plantSquare({ tufts, blades, joints, wide }, dice, flowersEvery) {
 }
 
 export class GrowthBlades {
-  constructor(maps, look, thick = 1) {
+  constructor(maps, look, start, thick = 1) {
     this.group = new THREE.Group();
     this.uniforms = {
       ...maps.shared,
@@ -93,6 +93,10 @@ export class GrowthBlades {
       heart: { value: new THREE.Color(look.flowerHeart ?? '#ffcc22') },
       ears: { value: look.growth.ears ?? 0 },
       tall: { value: look.growth.tall ?? 1 },
+      stubble: { value: look.cut.stubble ?? 0.07 }, // metres the reel leaves standing
+      startLine: { value: new THREE.Vector4(start.x, start.z, Math.sin(start.heading), Math.cos(start.heading)) },
+      cutLight: { value: new THREE.Color(look.cut.light) },
+      cutDark: { value: new THREE.Color(look.cut.dark) },
       reaped: { value: look.reaped?.short ?? 0 }, // how much of the growth beyond the fences is already in
       reapedTip: { value: new THREE.Color(look.reaped?.light ?? '#ffffff') },
       through: { value: new THREE.Vector3(0, 1, 0) }, // where the sun is, for light shining through blades
@@ -123,13 +127,14 @@ export class GrowthBlades {
         .replace('#include <common>', /* glsl */ `#include <common>
           ${MAP_WORDS}
           attribute vec4 shape; attribute vec2 lean; attribute vec2 square;
-          uniform vec3 root, tip, dry, gapRoot, gapTip, gapFlower; uniform vec3 flowers[4]; uniform vec4 crowd[8]; uniform float ears, tall, reaped; uniform vec3 heart, reapedTip;
+          uniform vec3 root, tip, dry, gapRoot, gapTip, gapFlower; uniform vec3 flowers[4]; uniform vec4 crowd[8]; uniform float ears, tall, reaped, stubble; uniform vec3 heart, reapedTip, cutLight, cutDark; uniform vec4 startLine;
           varying vec3 vBlade; varying float vUp; varying float vHeat;`)
         .replace('#include <begin_vertex>', /* glsl */ `
           vec2 at = square + position.xz;
           vec2 spot = mapSpot(at);
           vec4 place = texture2D(placeMap, spot);
-          float grown = texture2D(growthMap, spot).r;
+          vec4 mow = texture2D(growthMap, spot);
+          float grown = mow.r;
           float wild = place.a;
           float kerb = (place.g * 255.0 - 128.0) / 12.0;
           float beyond = smoothstep(0.1, 0.9, (place.b * 255.0 - 128.0) / 12.0) * step(0.001, reaped) * (1.0 - wild);
@@ -140,6 +145,16 @@ export class GrowthBlades {
           float toFire = at.x - fireLine(at.y);
           high *= 1.0 - step(toFire, 0.0) * step(-1.6, toFire);
           vHeat = exp(-max(0.0, toFire) * 0.42) * step(0.0, toFire);
+          // What the reel leaves behind: short stalks, thick near the eye and gone further off.
+          float shorn = 0.0;
+          #if RING == 0
+            float stub = stubble * (0.55 + 0.9 * lean.y) * (1.0 - smoothstep(11.0, 19.0, distance(vec3(at.x, groundAt(at), at.y), cameraPosition)));
+            // The grid is rolled short, so that its chalk can be seen.
+            vec2 past = at - startLine.xy;
+            stub *= 1.0 - 0.82 * step(-47.0, dot(past, startLine.zw)) * step(dot(past, startLine.zw), 3.0) * step(length(past), 60.0);
+            shorn = step(high, stub) * step(0.05, place.r) * step(0.0, toFire) * (1.0 - step(-0.36, kerb) * step(kerb, 0.42) * (1.0 - wild)) * (1.0 - step(0.5, shape.w)) * (1.0 - step(0.3, beyond));
+            high = mix(high, stub, shorn);
+          #endif
           float up = shape.y;
           float turn = shape.z;
           vec2 face = vec2(cos(turn), sin(turn));
@@ -155,7 +170,7 @@ export class GrowthBlades {
           vec3 transformed = vec3(at.x, 0.0, at.y);
           transformed.xz += bow * curve * high;
           transformed.y = groundAt(at) - 0.02 + high * up * (1.0 - 0.22 * dot(bow, bow) * up);
-          float thin = smoothstep(0.02, 0.12, high);
+          float thin = mix(smoothstep(0.02, 0.12, high), 1.0, shorn);
           float bloom = shape.w;
           if (bloom > 0.5) {
             // The head leans to whoever looks at it, so it reads as a flower and not as an edge.
@@ -178,6 +193,10 @@ export class GrowthBlades {
           low = mix(low, reapedTip * 0.72, beyond);
           top = mix(top, reapedTip, beyond);
           vBlade = mix(low, top * (0.86 + 0.28 * lean.y), pow(up, mix(1.15, 0.75, ears)) * thin);
+          vec2 comb = mow.gb * 2.0 - 1.0;
+          float lay = clamp(dot(comb, normalize(at - cameraPosition.xz)) * 1.6, -1.0, 1.0);
+          vec3 stalk = mix(cutDark, cutLight, 0.5 + 0.5 * lay);
+          vBlade = mix(vBlade, mix(stalk * 0.5, mix(stalk * (0.95 + 0.4 * lean.y), tip, step(0.86, lean.y) * 0.7), up), shorn);
           if (bloom > 0.5) vBlade = mix(flowers[int(mod(floor(noise21(at * 0.045 + 7.0) * 9.0) + step(0.86, lean.y), 4.0))], gapFlower, step(0.5, wild)) * (0.62 + 0.42 * min(1.0, shape.x));
           if (bloom > 1.5) vBlade = heart;
           vUp = up;`)

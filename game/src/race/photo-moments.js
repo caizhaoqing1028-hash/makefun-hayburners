@@ -21,7 +21,12 @@ export async function photoFromAddress({ day, loop, tracks }) {
   race.selfDriven = true; // the player's kart is driven by its own mind while the photo is set up
   const until = number('at', 5);
   const settle = 1.4; // seconds shown tick by tick, so smoke, clippings and the camera are in place
-  while (race.clock < until - settle) race.step();
+  while (race.clock < until - settle) {
+    race.step();
+    // The signs watch the whole race, so what they say is what a player reads at that second.
+    for (const event of race.events) loop.hud?.hear(event);
+    loop.hud?.draw(TICK);
+  }
   scene.chase.snap();
   const roll = (seconds) => {
     for (let t = 0; t < seconds; t += TICK) {
