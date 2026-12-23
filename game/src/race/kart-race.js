@@ -3,8 +3,9 @@
 import { gridSpot } from './start-grid.js';
 import { FlameStart } from './flame-start.js';
 import { startLaps, countLaps, placeKarts } from './lap-counter.js';
-import { Kart } from '../karts/kart.js';
+import { ShortcutsFound } from './shortcuts-found.js';
 import { Pickups } from '../items/pickups.js';
+import { Kart } from '../karts/kart.js';
 import { useItem, stepItems } from '../items/use-item.js';
 import { dropBale } from '../items/dropped-bale.js';
 import { RivalMind } from '../rivals/rival-mind.js';
@@ -32,7 +33,7 @@ export class KartRace {
     this.minds = this.karts.map((kart) => new RivalMind(kart, this, makeDice(seed * 97 + kart.id * 13 + 5)));
     this.pickups = new Pickups(track, this.dice, drivers.length > 1);
     this.helper = makeHelper(track, makeDice(seed + 41));
-    this.gapsFound = track.gaps.map(() => false);
+    this.shortcuts = new ShortcutsFound(track);
     this.things = [];
     this.nextThing = 1;
     this.events = [];
@@ -87,10 +88,7 @@ export class KartRace {
     }
     for (const kart of this.karts) {
       countLaps(kart, this.track, this.clock, this.lapsToRun);
-      if (kart.id === this.hero && kart.gap >= 0 && !this.gapsFound[kart.gap]) {
-        this.gapsFound[kart.gap] = true;
-        kart.events.push({ kind: 'found', gap: kart.gap });
-      }
+      if (kart.id === this.hero) this.shortcuts.look(kart);
     }
     this.order = placeKarts(this.karts);
     for (const kart of this.karts) for (const event of kart.events) this.events.push({ ...event, kart: event.kart ?? kart.id });

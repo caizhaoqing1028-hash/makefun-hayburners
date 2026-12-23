@@ -106,7 +106,7 @@ export class RaceDay {
     this.where = 'board';
     const me = race.karts[race.hero];
     const alone = race.karts.length === 1;
-    const news = this.records.keep(this.onTrack, { lap: me.laps.best, race: me.laps.finished, place: alone ? 0 : me.laps.place, found: race.gapsFound });
+    const news = this.records.keep(this.onTrack, { lap: me.laps.best, race: me.laps.finished, place: alone ? 0 : me.laps.place, found: race.shortcuts.seen });
     if (alone) this.ghosts.keep(this.onTrack, this.loop.pen.done());
     this.board.open(race, {
       news,
