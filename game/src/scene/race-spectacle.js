@@ -90,7 +90,7 @@ export class RaceSpectacle {
       else this.marks.lift(key);
       if (!sliding) continue;
       const step = driftStep(kart.driftTime);
-      if (Math.random() < dt * 46) this.fly.puff({ x, y: kart.y + 0.2, z, vx: Math.sin(kart.heading) * kart.speed * 0.25 - fz * hand * 1.2, vy: 1 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.25 + fx * hand * 1.2, colour: step ? HEAT[step] : this.look.dust, a: step ? 0.36 : 0.26, size: 0.45, grow: 2.1, life: 0.55, fall: -0.7, glow: step ? 0.4 : 0 });
+      if (Math.random() < dt * 46) this.fly.puff({ x, y: kart.y + 0.2, z, vx: Math.sin(kart.heading) * kart.speed * 0.25 - fz * hand * 1.2, vy: 1 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.25 + fx * hand * 1.2, colour: step ? HEAT[step] : this.look.dust, a: step ? 0.2 : 0.26, size: 0.42, grow: 1.9, life: 0.5, fall: -0.7, glow: step ? 0.4 : 0 });
       if (step > 0) {
         for (let n = 0; n < 4; n++) {
           if (Math.random() > dt * 62) continue;

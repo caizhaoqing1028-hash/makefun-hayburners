@@ -88,7 +88,7 @@ function shopRules(material) {
       .replace('#include <common>', '#include <common>\nuniform float solid, eyeLight;')
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       float grainy = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-      if (solid < 0.5 && grainy > (solid < -0.5 ? 0.45 : smoothstep(2.0, 4.4, vViewPosition.z))) discard;`)
+      if (solid < 0.5 && grainy > (solid < -0.5 ? 0.45 : smoothstep(1.5, 3.3, vViewPosition.z))) discard;`)
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * eyeLight * max(0.0, dot(normal, normalize(vViewPosition)));
       #include <opaque_fragment>
       gl_FragColor.rgb *= min(1.0, ${most.toFixed(2)} / max(0.001, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b))));

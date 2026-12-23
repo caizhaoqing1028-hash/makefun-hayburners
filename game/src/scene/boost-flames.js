@@ -54,7 +54,7 @@ const MOUTH_VERTEX = /* glsl */ `
     vec3 eye = normalize(cameraPosition - mouth);
     vMore.x *= smoothstep(0.55, 0.9, dot(normalize(jet.xyz + vec3(0.0, 1e-4, 0.0)), eye));
     vec4 at = viewMatrix * vec4(mouth + eye * 0.25, 1.0);
-    at.xy += vUv * (0.2 + 0.075 * length(jet.xyz));
+    at.xy += vUv * (0.09 + 0.115 * length(jet.xyz));
     gl_Position = projectionMatrix * at;
   }`;
 const MOUTH_FRAGMENT = /* glsl */ `
@@ -122,7 +122,7 @@ export class BoostFlames {
     const p = this.pools.attributes;
     p.mouth.setXYZ(kart, (mouths[0].x + mouths[1].x) / 2 + way.x * 0.7, ground + 0.05, (mouths[0].z + mouths[1].z) / 2 + way.z * 0.7);
     p.body.setXYZ(kart, body.r, body.g, body.b);
-    p.more.setXY(kart, long > 0.9 ? power : 0, 0);
+    p.more.setXY(kart, power * Math.min(1, Math.max(0, long - 0.45) * 0.9), 0); // a drift only glows, a burning bale lights the road
   }
 
   send(clock) {
