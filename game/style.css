@@ -12,6 +12,7 @@ kbd { font: inherit; font-size: 0.85em; background: var(--cream); color: var(--i
 .lap small { font-size: 0.36em; display: inline-block; vertical-align: 0.95em; margin-right: 0.25em; -webkit-text-stroke-width: calc(var(--u) * 0.6); }
 .lap i, .place i { font-style: normal; font-size: 0.52em; }
 .place { left: calc(var(--u) * 2.2); bottom: calc(var(--u) * 2); font-size: calc(var(--u) * 12.5); transform-origin: 0 100%; }
+.place.clock { font-size: calc(var(--u) * 7.4); }
 .place.first { color: var(--hay); }
 .place.bump { animation: bump 0.32s ease-out; }
 @keyframes bump { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
@@ -84,6 +85,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .headline { display: flex; align-items: center; gap: calc(var(--u) * 1.3); }
 .headline b { font: calc(var(--u) * 9) / 0.9 Fair; color: #8a7450; white-space: nowrap; }
 .headline .from { font-size: calc(var(--u) * 5.4); }
+.trial { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 0.5); }
+.trial b { font-size: calc(var(--u) * 7.4); }
 .headline u { border: calc(var(--u) * 1.5) solid transparent; border-left: calc(var(--u) * 2.1) solid #8a7450; border-right: 0; }
 .headline b i { font-style: normal; font-size: 0.5em; }
 .won .headline b:not(.from) { color: var(--red); }

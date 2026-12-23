@@ -10,6 +10,7 @@ import { buildRoadside } from '../scene/roadside.js';
 import { ChaseCamera } from '../scene/chase-camera.js';
 import { RoadsideCamera } from '../scene/roadside-camera.js';
 import { KartModel } from '../scene/kart-model.js';
+import { GhostKart } from '../scene/ghost-kart.js';
 import { ValleyProps } from '../scene/valley-props.js';
 import { CropFields } from '../scene/crop-fields.js';
 import { LanternLights } from '../scene/lantern-lights.js';
@@ -26,7 +27,7 @@ import { eyeLight } from '../scene/shed-materials.js';
 const SWEEP_ENDS = -1.05; // the look along the grid is over in time for the last second of the lights
 
 export class RaceScene {
-  constructor(stage, models, race) {
+  constructor(stage, models, race, ghost = null) {
     this.stage = stage;
     this.race = race;
     this.look = LOOKS[race.track.plan.look];
@@ -58,6 +59,8 @@ export class RaceScene {
       this.scene.add(model.root);
       return model;
     });
+    this.ghost = ghost && new GhostKart(models.karts, models.materials, ghost.driver, ghost);
+    if (this.ghost) this.scene.add(this.ghost.root);
     this.spectacle = new RaceSpectacle(race, this.look, this.fly, this.marks);
     this.spectacle.attach(this.karts);
     this.scene.add(this.spectacle.group);
@@ -100,6 +103,7 @@ export class RaceScene {
       this.karts[i].pose(pose, kart, race.track, dt, this.time);
       maps.shared.crowd.value[i].set(pose.x, pose.z, kart.air ? 0 : 1, 0);
     });
+    this.ghost?.step(race.clock + (blend - 1) / 60, this.poses[this.focus], race.track, dt, this.time);
     maps.refresh();
     this.valley.lights(race.clock);
     this.valley.step(dt, this.time, race.karts);

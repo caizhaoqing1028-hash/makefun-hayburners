@@ -2,17 +2,20 @@
 import { TrackShape } from '../track/track-shape.js';
 import { ThreeFieldCup } from './three-field-cup.js';
 import { Records } from './records.js';
+import { GhostShelf } from './ghost.js';
 import { FrontGate } from '../menus/front-gate.js';
 import { FinishBoard } from '../menus/finish-board.js';
 import { PauseSheet } from '../menus/pause-sheet.js';
 
 const HOME = 7; // the player starts from the back of the grid
+const SAME_FIELD = 1; // every time trial meets the same sheep at the same second
 
 export class RaceDay {
   constructor({ loop, tracks, drivers, menuRoot, ears }) {
     Object.assign(this, { loop, tracks, drivers, ears });
     this.shapes = new Map();
     this.records = new Records();
+    this.ghosts = new GhostShelf();
     this.choice = { track: tracks[0].id, crow: drivers[0].id, rivals: 1 };
     this.gate = new FrontGate(menuRoot, { tracks, drivers, records: this.records, choice: this.choice, onPick: (moved) => this.#preview(moved), onRace: () => this.race(), onCup: () => this.startCup() });
     this.board = new FinishBoard(menuRoot);
@@ -62,6 +65,11 @@ export class RaceDay {
 
   race() {
     this.ears.wake();
+    if (this.gate.alone()) {
+      this.seed = SAME_FIELD;
+      this.#go(this.choice.track, [this.drivers.find((d) => d.id === this.choice.crow)]);
+      return;
+    }
     this.seed = 1 + Math.floor(Math.random() * 1e6);
     this.#go(this.choice.track, this.#lineUp());
   }
@@ -88,20 +96,25 @@ export class RaceDay {
     this.grid = grid;
     this.onTrack = trackId;
     const hero = grid.findIndex((d) => d.id === this.choice.crow);
-    this.loop.open({ track: this.shapeOf(trackId), drivers: grid, hero, seed: this.seed, calm: this.gate.calm(), onFinish: (race) => this.#finish(race) });
+    this.ghost = grid.length === 1 ? this.ghosts.of(trackId) : null;
+    if (this.ghost) this.ghost.driver = this.drivers.find((d) => d.id === this.ghost.crow);
+    this.loop.open({ track: this.shapeOf(trackId), drivers: grid, hero, seed: this.seed, calm: this.gate.calm(), ghost: this.ghost, onFinish: (race) => this.#finish(race) });
     this.loop.scene.chase.stepTo(this.loop.stand);
   }
 
   #finish(race) {
     this.where = 'board';
     const me = race.karts[race.hero];
-    const news = this.records.keep(this.onTrack, { lap: me.laps.best, race: me.laps.finished, place: me.laps.place, found: race.gapsFound });
+    const alone = race.karts.length === 1;
+    const news = this.records.keep(this.onTrack, { lap: me.laps.best, race: me.laps.finished, place: alone ? 0 : me.laps.place, found: race.gapsFound });
+    if (alone) this.ghosts.keep(this.onTrack, this.loop.pen.done());
     this.board.open(race, {
       news,
+      ghost: this.ghost,
       found: this.records.of(this.onTrack).found,
       cup: this.cup,
       onAgain: () => {
-        this.seed += 1;
+        if (!alone) this.seed += 1;
         this.#go(this.onTrack, this.grid);
       },
       onNext: () => this.#nextField(race),

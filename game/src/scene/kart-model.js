@@ -64,11 +64,11 @@ export class KartModel {
       this.root.add(steer);
       return { ...spec, steer, roll };
     });
-    this.solid = false;
+    this.solid = false; // or true for the player's own kart, or -1 for a ghost
     this.root.traverse((node) => {
       if (!node.isMesh) return;
       node.onBeforeRender = (renderer, scene, camera, geometry, material) => {
-        material.userData.solid.value = this.solid ? 1 : 0;
+        material.userData.solid.value = Number(this.solid);
         material.uniformsNeedUpdate = true;
       };
     });

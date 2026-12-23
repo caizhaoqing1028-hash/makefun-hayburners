@@ -18,21 +18,24 @@ export class FinishBoard {
     this.root = root;
   }
 
-  /** `cup` is the running cup, or null for a single race. */
-  open(race, { news, found, cup, onAgain, onNext, onLeave }) {
+  /** `cup` is the running cup, or null for a single race; `ghost` is the time trial that was there to beat, or null. */
+  open(race, { news, found, cup, ghost, onAgain, onNext, onLeave }) {
     this.race = race;
     this.cup = cup;
+    const alone = race.karts.length === 1;
     const me = race.karts[race.hero];
     const { place, finished, times, best } = me.laps;
     const from = race.hero + 1;
-    const won = place === 1;
+    const lead = ghost ? ghost.time - finished : 0;
+    const won = alone ? !ghost || lead > 0 : place === 1;
+    const trial = `<b>${clockText(finished)}</b><span>${!ghost ? 'A ghost to beat' : won ? 'Faster than your ghost' : 'Your ghost was faster'}</span>`;
     this.root.innerHTML = `
       <section class="board ${won ? 'won' : ''}">
-        <div class="headline">${from === place ? '' : `<b class="from">${big(from)}</b><u></u>`}<b>${big(place)}</b><span>${won ? 'First over the line' : place <= 3 ? 'On the hay' : 'Home in one piece'}</span></div>
+        <div class="headline ${alone ? 'trial' : ''}">${alone ? trial : `${from === place ? '' : `<b class="from">${big(from)}</b><u></u>`}<b>${big(place)}</b><span>${won ? 'First over the line' : place <= 3 ? 'On the hay' : 'Home in one piece'}</span>`}</div>
         <dl>
-          <div><dt>Race</dt><dd>${clockText(finished)}${news.race ? '<em>best yet</em>' : ''}</dd></div>
+          ${alone ? '' : `<div><dt>Race</dt><dd>${clockText(finished)}${news.race ? '<em>best yet</em>' : ''}</dd></div>`}
           <div><dt>Best lap</dt><dd>${clockText(best)}${news.lap ? '<em>best yet</em>' : ''}</dd></div>
-          <div class="gap"></div>
+          <div class="gap">${ghost ? `<dt>${won ? 'Ahead by' : 'Behind by'}</dt><dd>${Math.abs(lead).toFixed(2)} s</dd>` : ''}</div>
         </dl>
         <ul class="laps">${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">Lap ${i + 1}<b>${clockText(t)}</b></li>`).join('')}</ul>
         <p class="ways">Short cuts found: ${waysFound(race.track.gaps, found)}</p>
@@ -57,7 +60,7 @@ export class FinishBoard {
     this.wait = 0.4;
     const { race, cup } = this;
     const table = this.root.querySelector('.table');
-    if (!table) return;
+    if (!table || race.karts.length === 1) return;
     table.innerHTML = race.order.map((kart, i) => `<li class="${kart.id === race.hero ? 'me' : ''}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${kart.driver.name}</span><b>${kart.laps.finished ? clockText(kart.laps.finished) : 'still out'}</b>${cup ? `<em>+${POINTS[i]}</em>` : ''}</li>`).join('');
     table.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, race.order[i].driver));
     const me = race.karts[race.hero].laps;

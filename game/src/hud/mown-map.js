@@ -6,9 +6,10 @@ import { FIELD } from '../track/track-shape.js';
 const EVERY = 0.2; // seconds between redraws of the land
 
 export class MownMap {
-  constructor(canvas, race) {
+  constructor(canvas, race, ghost = null) {
     this.canvas = canvas;
     this.race = race;
+    this.ghost = ghost;
     this.g = canvas.getContext('2d');
     this.land = document.createElement('canvas');
     this.land.width = this.land.height = FIELD;
@@ -91,6 +92,14 @@ export class MownMap {
     g.moveTo(...at(line.x, line.z));
     g.lineTo(...at(end.x, end.z));
     g.stroke();
+    if (this.ghost) {
+      const p = this.ghost.at(race.clock);
+      g.beginPath();
+      g.arc(...at(p.x, p.z), 9, 0, Math.PI * 2);
+      g.lineWidth = 5;
+      g.strokeStyle = '#cdeeff';
+      g.stroke();
+    }
     const order = [...race.karts].sort((a, b) => (a.id === race.hero ? 1 : 0) - (b.id === race.hero ? 1 : 0));
     for (const kart of order) {
       const mine = kart.id === race.hero;

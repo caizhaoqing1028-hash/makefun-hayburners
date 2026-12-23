@@ -3,6 +3,7 @@
 import { KartRace, TICK } from './kart-race.js';
 import { RaceScene } from './race-scene.js';
 import { RaceHud } from '../hud/race-hud.js';
+import { GhostPen } from './ghost.js';
 
 const LONGEST_FRAME = 0.1;
 
@@ -17,14 +18,15 @@ export class RaceLoop {
     window.addEventListener('resize', () => this.stage.fit());
   }
 
-  /** Builds the field and lines the karts up. With hero -1 all eight drive themselves. */
-  open({ track, drivers, hero = -1, watch = 0, seed = 1, laps, calm = 0, onFinish = null }) {
+  /** Builds the field and lines the karts up. With hero -1 all eight drive themselves; a time trial is one kart and its ghost. */
+  open({ track, drivers, hero = -1, watch = 0, seed = 1, laps, calm = 0, ghost = null, onFinish = null }) {
     this.close();
     this.race = new KartRace({ track, drivers, hero, seed, laps, calm });
-    this.scene = new RaceScene(this.stage, this.models, this.race);
+    this.scene = new RaceScene(this.stage, this.models, this.race, ghost);
+    this.pen = drivers.length === 1 ? new GhostPen(this.race.karts[0]) : null;
     this.scene.focus = hero >= 0 ? hero : watch;
     this.scene.view = hero >= 0 ? 'chase' : 'pass';
-    this.hud = hero >= 0 ? new RaceHud(this.hudRoot, this.race) : null;
+    this.hud = hero >= 0 ? new RaceHud(this.hudRoot, this.race, ghost) : null;
     this.onFinish = onFinish;
     this.finished = false;
     this.paused = false;
@@ -59,6 +61,7 @@ export class RaceLoop {
     const { race, scene } = this;
     scene.remember();
     race.step(stick);
+    if (race.clock >= 0) this.pen?.note();
     scene.react();
     if (race.hero < 0) return;
     const me = race.karts[race.hero];

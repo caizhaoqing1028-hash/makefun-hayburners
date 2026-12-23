@@ -10,8 +10,11 @@ export const ordinal = (n) => ENDINGS[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10]
 export const clockText = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 
 export class RaceHud {
-  constructor(root, race) {
+  /** `ghost` is the time trial to beat, or null. */
+  constructor(root, race, ghost = null) {
     this.race = race;
+    this.ghost = ghost;
+    this.alone = race.karts.length === 1;
     this.root = root;
     root.innerHTML = `
       <div class="lap"><small>LAP</small><b></b><i></i></div>
@@ -31,7 +34,8 @@ export class RaceHud {
     this.call = root.querySelector('.call');
     this.keys = root.querySelector('.keys');
     this.hay = new HayMeter(root.querySelector('.hay'));
-    this.map = new MownMap(root.querySelector('.map'), race);
+    this.map = new MownMap(root.querySelector('.map'), race, ghost);
+    this.place.classList.toggle('clock', this.alone);
     this.shown = {};
     this.calling = 0;
     this.keys.innerHTML = '<span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>Q</kbd> drops a bale</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span><span><kbd>E</kbd> uses an item</span>';
@@ -67,15 +71,26 @@ export class RaceHud {
       this.told = true;
       this.say('No hay left: mow some', 2, 'tip');
     }
-    if (event.kind === 'lap') this.say(event.lap === race.lapsToRun ? 'Last lap' : `Lap ${event.lap}`);
+    if (event.kind === 'lap') this.#lap(event.lap);
     if (event.kind === 'found') this.#found(race.track.gaps[event.gap]);
+  }
+
+  #lap(lap) {
+    const name = lap === this.race.lapsToRun ? 'Last lap' : `Lap ${lap}`;
+    if (!this.ghost) {
+      this.say(name);
+      return;
+    }
+    const lead = this.ghost.lead(lap - 1, this.race.clock);
+    this.say(name, 2.4, lead > 0 ? 'got' : 'ouch', `${Math.abs(lead).toFixed(2)} s ${lead > 0 ? 'ahead of' : 'behind'} your ghost`);
   }
 
   /** Whoever comes first pays for the short cut and opens it to all the others. */
   #found(gap) {
     const { field } = this.race;
     const cut = gap.samples.filter((p) => field.isCut(p[0], p[1])).length / gap.samples.length;
-    this.say('Short cut found!', 2.4, 'find', `${gap.name}: ${cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open'}`);
+    const news = this.alone ? 'cut it once and it stays open' : cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open';
+    this.say('Short cut found!', 2.4, 'find', `${gap.name}: ${news}`);
   }
 
   draw(dt) {
@@ -90,7 +105,8 @@ export class RaceHud {
       this.lap.textContent = v;
       this.laps.textContent = `/${race.lapsToRun}`;
     });
-    this.#set('place', kart.laps.place, (v) => {
+    if (this.alone) this.#set('clock', clockText(kart.laps.finished || Math.max(0, race.clock)).slice(0, -1), (v) => { this.placeNumber.textContent = v; });
+    else this.#set('place', kart.laps.place, (v) => {
       this.placeNumber.textContent = v;
       this.placeEnding.textContent = ordinal(v);
       this.place.classList.remove('bump');

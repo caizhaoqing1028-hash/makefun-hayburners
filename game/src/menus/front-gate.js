@@ -3,7 +3,8 @@
 import { drawHead } from './head-badges.js';
 import { clockText } from '../hud/race-hud.js';
 
-const RIVALS = [['Sunday drivers', 1], ['Race day', 0.35], ['Harvest rush', 0]];
+const RIVALS = [['Sunday drivers', 1], ['Race day', 0.35], ['Harvest rush', 0], ['Time trial', 0.35]];
+const ALONE = 3; // the last of them: nobody but your own ghost
 
 /** The shape of a field's road, small, for its button. */
 function drawRoad(canvas, { road }) {
@@ -71,6 +72,10 @@ export class FrontGate {
   /** How much the rivals hold back, 0 for not at all. */
   calm() {
     return RIVALS[this.choice.rivals][1];
+  }
+
+  alone() {
+    return this.choice.rivals === ALONE;
   }
 
   tap(code) {

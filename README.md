@@ -57,6 +57,9 @@ node serve.ts        # then open http://localhost:8080
 | Harvest Mile | noon | a combine trundles round the lap and leaves a clean road behind it | 2 |
 | Lantern Fen | blue hour | sprinklers bring your lane back | 2 |
 
+Race one field, all three for the cup, or take a **time trial**: nobody else on the road, so every lane
+is your own, and the ghost of your best race drives beside you.
+
 ## What you find in the hoops
 
 | Item | You see it coming | The way out |
@@ -80,7 +83,8 @@ node --test tests/*.test.js
 
 The tests run whole races on all three tracks, time every gap closed and open against the road,
 measure both ways through the big bends, turn a struck kart round and check it comes out where it
-went in, and drive laps backwards to see that nobody is paid for it.
+went in, run karts into dropped bales with and without fire, race a kart against its own ghost, and
+drive laps backwards to see that nobody is paid for it.
 
 [DESIGN.md](DESIGN.md) tells how the idea was chosen. [ASSETS.md](ASSETS.md) lists what is in the
 game folder: every model is baked by the Blender scripts in `art/`.

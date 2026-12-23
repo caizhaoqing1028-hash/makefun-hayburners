@@ -5,9 +5,10 @@ const REACH = 1.7;
 const EMPTY_SECONDS = 3.2;
 
 export class Pickups {
-  constructor(track, dice) {
+  /** A time trial has no rows of hoops, only what hangs in the short cuts. */
+  constructor(track, dice, rows = true) {
     this.hoops = [];
-    for (const row of track.plan.pickups) {
+    for (const row of rows ? track.plan.pickups : []) {
       row.sides.forEach((side, i) => {
         const p = track.place(row.along * track.length, side);
         this.hoops.push(this.#hang(p.x, p.y, p.z, p.heading, row.first ?? Math.floor(dice() * KINDS.length) + i * 2));

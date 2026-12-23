@@ -28,7 +28,7 @@ export class KartRace {
     this.field.openStart(-44, 1.5);
     this.karts = drivers.map((driver, slot) => new Kart(slot, driver, gridSpot(track, slot)));
     this.minds = this.karts.map((kart) => new RivalMind(kart, this, makeDice(seed * 97 + kart.id * 13 + 5)));
-    this.pickups = new Pickups(track, this.dice);
+    this.pickups = new Pickups(track, this.dice, drivers.length > 1);
     this.helper = makeHelper(track, makeDice(seed + 41));
     this.gapsFound = track.gaps.map(() => false);
     this.things = [];

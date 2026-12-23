@@ -86,6 +86,9 @@ answers most of them.
 3. **Lantern Fen**, blue hour: sprinklers swing over the road and grow the lane back. Gaps: The Eel
    Path, Heron Steps.
 
+A **time trial** takes the seven others off the road. Lap 1 mows the line, laps 2 and 3 are driven on it,
+and the ghost of the best race so far runs alongside: one more lap, and I can be faster.
+
 Measured by `tests/gaps.test.js`, in seconds against the same stretch of road already mown:
 
 | Gap | First one through | Once open |
