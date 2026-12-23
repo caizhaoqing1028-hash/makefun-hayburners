@@ -19,14 +19,14 @@ export class RaceLoop {
   }
 
   /** Builds the field and lines the karts up. With hero -1 all eight drive themselves; a time trial is one kart and its ghost. */
-  open({ track, drivers, hero = -1, watch = 0, seed = 1, laps, calm = 0, ghost = null, onFinish = null }) {
+  open({ track, drivers, hero = -1, watch = 0, seed = 1, laps, calm = 0, ghost = null, known = [], onFinish = null }) {
     this.close();
     this.race = new KartRace({ track, drivers, hero, seed, laps, calm });
     this.scene = new RaceScene(this.stage, this.models, this.race, ghost);
     this.pen = drivers.length === 1 ? new GhostPen(this.race.karts[0]) : null;
     this.scene.focus = hero >= 0 ? hero : watch;
     this.scene.view = hero >= 0 ? 'chase' : 'pass';
-    this.hud = hero >= 0 ? new RaceHud(this.hudRoot, this.race, ghost) : null;
+    this.hud = hero >= 0 ? new RaceHud(this.hudRoot, this.race, ghost, known) : null;
     if (this.hud) this.hud.camera = this.scene.chase; // no key hints over whoever is seen looking back
     this.onFinish = onFinish;
     this.finished = false;

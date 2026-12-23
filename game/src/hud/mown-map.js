@@ -6,6 +6,8 @@ import { LOOKS } from '../scene/looks.js';
 
 const EVERY = 0.2; // seconds between redraws of the land
 const GREEN = { stand: '#22601e', cut: '#faf28a' };
+/** The colours of a land seen from above: growth that stands, growth that is cut. */
+export const mapColours = (look) => LOOKS[look].map ?? GREEN;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 export class MownMap {
@@ -20,7 +22,7 @@ export class MownMap {
     this.image = this.pen.createImageData(FIELD, FIELD);
     this.wait = 0;
     const { track } = race;
-    this.paint = Object.fromEntries(Object.entries(LOOKS[track.plan.look].map ?? GREEN).map(([key, hex]) => [key, rgb(hex)]));
+    this.paint = Object.fromEntries(Object.entries(mapColours(track.plan.look)).map(([key, hex]) => [key, rgb(hex)]));
     let [x0, x1, z0, z1] = [1e9, -1e9, 1e9, -1e9];
     for (let i = 0; i < track.count; i++) {
       x0 = Math.min(x0, track.x[i]);

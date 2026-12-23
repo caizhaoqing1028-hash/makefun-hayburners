@@ -38,7 +38,7 @@ export const cinderMoor = {
   trees: { count: 26, clear: 7, kinds: ['pine', 'pine_bent'], far: 70 },
   crops: [],
   scenery: [
-    { what: 'giant', x: 38, z: -76, turn: -0.17, size: 1.3 },
+    { what: 'giant', x: 44, z: -76, turn: -0.22, size: 1.3 },
     { what: 'grandstand', x: 16, z: 98, turn: 0 }, { what: 'grandstand', x: 0, z: 99, turn: 0 }, { what: 'broch', x: -98, z: -80, turn: 1.9, size: 1.15 },
     { what: 'menhir_tall', x: -92, z: 72, turn: 0.2 }, { what: 'menhir_broad', x: -88, z: 62, turn: 1.4 }, { what: 'menhir_low', x: -91, z: 52, turn: 2.2, size: 1.2 }, { what: 'menhir_tall', x: -100, z: 47, turn: 3.0, size: 0.9 },
     { what: 'menhir_low', x: -109, z: 50, turn: 3.8, size: 1.3 }, { what: 'menhir_tall', x: -113, z: 60, turn: 4.6, size: 1.05 }, { what: 'menhir_broad', x: -110, z: 70, turn: 5.4 }, { what: 'menhir_low', x: -101, z: 75, turn: 6.0, size: 1.25 },

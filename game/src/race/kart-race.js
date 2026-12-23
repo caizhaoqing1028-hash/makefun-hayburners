@@ -2,7 +2,7 @@
 // It draws nothing and hears nothing, so the tests run the very same race the player does.
 import { gridSpot } from './start-grid.js';
 import { FlameStart } from './flame-start.js';
-import { startLaps, countLaps, placeKarts } from './lap-counter.js';
+import { startLaps, countLaps, placeKarts, timeBehind } from './lap-counter.js';
 import { ShortcutsFound } from './shortcuts-found.js';
 import { Pickups } from '../items/pickups.js';
 import { Kart } from '../karts/kart.js';
@@ -34,6 +34,7 @@ export class KartRace {
     this.pickups = new Pickups(track, this.dice, drivers.length > 1);
     this.helper = makeHelper(track, makeDice(seed + 41));
     this.shortcuts = new ShortcutsFound(track);
+    this.posts = []; // when the first kart came by each of them
     this.things = [];
     this.nextThing = 1;
     this.events = [];
@@ -91,6 +92,7 @@ export class KartRace {
       if (kart.id === this.hero) this.shortcuts.look(kart);
     }
     this.order = placeKarts(this.karts);
+    timeBehind(this.order, this.clock, this.posts);
     for (const kart of this.karts) for (const event of kart.events) this.events.push({ ...event, kart: event.kart ?? kart.id });
   }
 }

@@ -18,7 +18,7 @@ export class Kart {
     this.spin = new SpinOnce();
     this.item = null;
     this.events = [];
-    this.laps = { done: 0, along: 0, total: 0, times: [], started: 0, place: id + 1, finished: 0, best: 0 };
+    this.laps = { done: 0, along: 0, total: 0, times: [], started: 0, place: id + 1, finished: 0, best: 0, post: -1, late: 0, behind: 0 };
   }
 
   get reelWidth() {

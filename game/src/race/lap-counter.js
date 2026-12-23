@@ -32,6 +32,25 @@ export function countLaps(kart, track, clock, lapsToRun) {
   laps.high = Math.max(laps.high, laps.total);
 }
 
+const POST = 12; // metres between the posts where everybody's time is taken
+
+/** How many seconds each kart is behind the leader. It is taken at the last post passed, and grows
+ *  while the kart is overdue at the next one. `order` runs from first to last, `posts` keeps the times. */
+export function timeBehind(order, clock, posts) {
+  let most = 0;
+  for (const { laps } of order) {
+    const post = Math.floor(laps.high / POST);
+    if (post > laps.post) {
+      laps.post = post;
+      posts[post] ??= clock;
+      laps.late = clock - posts[post];
+    }
+    const overdue = clock - (posts[laps.post + 1] ?? clock);
+    most = Math.max(most, laps.finished > 0 ? laps.finished - order[0].laps.finished : Math.max(laps.late, overdue));
+    laps.behind = most;
+  }
+}
+
 /** First over the line is first; the rest stand by how far they have come. */
 export function placeKarts(karts) {
   const order = [...karts].sort((a, b) => {

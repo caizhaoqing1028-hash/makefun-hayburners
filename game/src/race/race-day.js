@@ -98,7 +98,7 @@ export class RaceDay {
     const hero = grid.findIndex((d) => d.id === this.choice.crow);
     this.ghost = grid.length === 1 ? this.ghosts.of(trackId) : null;
     if (this.ghost) this.ghost.driver = this.drivers.find((d) => d.id === this.ghost.crow);
-    this.loop.open({ track: this.shapeOf(trackId), drivers: grid, hero, seed: this.seed, calm: this.gate.calm(), ghost: this.ghost, onFinish: (race) => this.#finish(race) });
+    this.loop.open({ track: this.shapeOf(trackId), drivers: grid, hero, seed: this.seed, calm: this.gate.calm(), ghost: this.ghost, known: this.records.of(trackId).found, onFinish: (race) => this.#finish(race) });
     this.loop.scene.chase.stepTo(this.loop.stand);
   }
 

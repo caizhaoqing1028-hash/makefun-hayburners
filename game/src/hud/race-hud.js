@@ -1,7 +1,10 @@
-// Lap, place, the hay on the rack, the item in hand and the map: nothing else stays on screen while driving.
-import { MownMap } from './mown-map.js';
+// What stays on screen while driving: lap and place in big letters, and round the edge the signs of
+// the land you race through: who runs where, how fast, the hay to burn or drop, the map.
+import { MownMap, mapColours } from './mown-map.js';
 import { drawItemIcon } from './item-icons.js';
 import { HayMeter } from './hay-meter.js';
+import { RunningOrder } from './running-order.js';
+import { SpeedDial } from './speed-dial.js';
 
 const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
 const ENDINGS = ['th', 'st', 'nd', 'rd'];
@@ -10,17 +13,22 @@ export const ordinal = (n) => ENDINGS[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10]
 export const clockText = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 
 export class RaceHud {
-  /** `ghost` is the time trial to beat, or null. */
-  constructor(root, race, ghost = null) {
+  /** `ghost` is the time trial to beat, or null; `known` are the shortcuts found on another day. */
+  constructor(root, race, ghost = null, known = []) {
     this.race = race;
     this.ghost = ghost;
     this.alone = race.karts.length === 1;
     this.root = root;
+    const { plan } = race.track;
+    document.body.dataset.land = plan.look; // every land paints its signs its own way
     root.innerHTML = `
       <div class="lap"><small>LAP</small><b></b><i></i></div>
-      <canvas class="map" width="440" height="440"></canvas>
+      <div class="watch sign"></div>
+      <ol class="order"></ol>
+      <div class="chart-board sign"><b>${plan.name}</b><canvas class="map" width="440" height="400"></canvas><p>${plan.gaps.map(() => '<i>?</i>').join('')}<span>shortcuts</span></p></div>
       <div class="place"><b></b><i></i></div>
-      <canvas class="hay" width="230" height="158"></canvas>
+      <div class="dial sign"><canvas width="260" height="190"></canvas><b></b><span></span></div>
+      <div class="rack sign"><canvas class="hay" width="230" height="158"></canvas><p><kbd>Space</kbd>burn it</p><p><kbd>Q</kbd>drop it</p></div>
       <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
       <div class="call"></div>
       <div class="keys"></div>`;
@@ -34,17 +42,29 @@ export class RaceHud {
     this.call = root.querySelector('.call');
     this.keys = root.querySelector('.keys');
     this.hay = new HayMeter(root.querySelector('.hay'));
+    this.dial = new SpeedDial(root.querySelector('.dial'), mapColours(plan.look));
+    this.order = this.alone ? null : new RunningOrder(root.querySelector('.order'), race);
+    this.watch = root.querySelector('.watch');
+    this.watch.hidden = this.alone; // a time trial wears its clock in big letters
+    this.ways = [...root.querySelectorAll('.chart-board i')];
+    known.forEach((on, i) => on && this.#open(i));
     this.map = new MownMap(root.querySelector('.map'), race, ghost);
     this.place.classList.toggle('clock', this.alone);
     this.shown = {};
     this.calling = 0;
-    this.keys.innerHTML = '<span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>Q</kbd> drops a bale</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span><span><kbd>E</kbd> uses an item</span>';
+    this.keys.innerHTML = '<span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span>';
   }
 
   #set(key, value, apply) {
     if (this.shown[key] === value) return;
     this.shown[key] = value;
     apply(value);
+  }
+
+  /** A shortcut that has been found: its question mark turns into an open gate. */
+  #open(gap) {
+    this.ways[gap].textContent = '';
+    this.ways[gap].className = 'open';
   }
 
   say(text, seconds = 1.6, tone = '', more = '') {
@@ -78,7 +98,10 @@ export class RaceHud {
       this.say('No hay left: mow some', 2, 'tip');
     }
     if (event.kind === 'lap') this.#lap(event.lap);
-    if (event.kind === 'found') this.#found(race.track.gaps[event.gap]);
+    if (event.kind === 'found') {
+      this.#open(event.gap);
+      this.#found(race.track.gaps[event.gap]);
+    }
   }
 
   /** Said once a race: a hit is one loop, no more, and growth that stood in the way is hay on your rack. */
@@ -128,6 +151,7 @@ export class RaceHud {
       if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', n > 1 ? 'hold Space, let go on Mow!' : ''));
     } else if (race.clock < 1) this.#set('count', 0, () => this.say('Mow!', 1, 'count'));
     this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1] && this.camera?.stand !== 'behind', (on) => this.keys.classList.toggle('show', on));
+    this.#set('watch', clockText(kart.laps.finished || Math.max(0, race.clock)).slice(0, -1), (v) => { this.watch.textContent = v; });
     this.#set('lap', Math.min(kart.laps.done + 1, race.lapsToRun), (v) => {
       this.lap.textContent = v;
       this.laps.textContent = `/${race.lapsToRun}`;
@@ -146,6 +170,8 @@ export class RaceHud {
       drawItemIcon(this.icon, v);
     });
     this.hay.draw(kart.rack);
+    this.dial.draw(kart, dt);
+    this.order?.draw();
     // Facing back along the road for more than a moment.
     const way = race.track.place(kart.laps.along).heading - kart.heading;
     this.backwards = Math.cos(way) < -0.35 && kart.speed > 3 && !kart.spin.busy ? (this.backwards ?? 0) + dt : 0;
