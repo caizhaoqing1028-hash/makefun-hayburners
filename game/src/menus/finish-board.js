@@ -1,14 +1,15 @@
 // After the line: from which place to which, time, laps, shortcuts found, and what everyone else did.
 import { clockText, ordinal } from '../hud/race-hud.js';
 import { drawHead } from './head-badges.js';
+import { drawLapChart } from './lap-chart.js';
 import { POINTS } from '../race/field-cup.js';
 
 /** Names the shortcuts already found and gives the clue to the rest: what grows in the gaps and nowhere else. */
 function waysFound(gaps, found, clue = 'violet flowers') {
-  const names = gaps.filter((_, i) => found[i]).map((gap) => `<b>${gap.name}</b>`);
+  const names = gaps.filter((_, i) => found[i]).map((gap) => gap.name);
   const left = gaps.length - names.length;
-  if (!names.length) return `none yet, look by the ${clue}`;
-  return names.join(' and ') + (left ? `, ${left} more by ${clue}` : '');
+  if (!names.length) return `No shortcut found yet: look by the ${clue}`;
+  return `<b>${names.length} shortcut${names.length > 1 ? 's' : ''} found</b> ${names.join(' and ')}${left ? `, ${left} more by ${clue}` : ''}`;
 }
 
 const big = (place) => `${place}<i>${ordinal(place)}</i>`;
@@ -37,9 +38,9 @@ export class FinishBoard {
           <div><dt>Best lap</dt><dd>${clockText(best)}${news.lap ? '<em>best yet</em>' : ''}</dd></div>
           <div class="gap">${ghost ? `<dt>${won ? 'Ahead by' : 'Behind by'}</dt><dd>${Math.abs(lead).toFixed(2)} s</dd>` : ''}</div>
         </dl>
-        <ul class="laps">${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">Lap ${i + 1}<b>${clockText(t)}</b></li>`).join('')}</ul>
-        <p class="ways">Shortcuts found: ${waysFound(race.track.gaps, found, race.track.plan.clue)}</p>
-        <ol class="table"></ol>
+        ${alone ? '' : '<div class="course"><div></div><ol class="table"></ol></div>'}
+        <ul class="laps ${alone ? '' : 'under'}">${alone ? '' : '<li>Grid</li>'}${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">${alone ? `Lap ${i + 1}` : ''}<b>${clockText(t)}</b></li>`).join('')}</ul>
+        <p class="ways">${waysFound(race.track.gaps, found, race.track.plan.clue)}</p>
         <div class="go">${cup ? `<button class="next">${cup.last ? 'See the cup' : 'Next field'}</button>` : '<button class="again">Race again</button>'}<button class="leave">Leave</button></div>
       </section>`;
     this.root.onclick = (e) => {
@@ -61,7 +62,8 @@ export class FinishBoard {
     const { race, cup } = this;
     const table = this.root.querySelector('.table');
     if (!table || race.karts.length === 1) return;
-    table.innerHTML = race.order.map((kart, i) => `<li class="${kart.id === race.hero ? 'me' : ''}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${kart.driver.name}</span><b>${kart.laps.finished ? clockText(kart.laps.finished) : 'still out'}</b>${cup ? `<em>+${POINTS[i]}</em>` : ''}</li>`).join('');
+    this.root.querySelector('.course div').innerHTML = drawLapChart(race);
+    table.innerHTML = race.order.map((kart, i) => `<li class="${kart.id === race.hero ? 'me' : ''} ${kart.laps.finished ? '' : 'out'}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${kart.driver.name}</span><b>${kart.laps.finished ? clockText(kart.laps.finished) : ''}</b>${cup ? `<em>+${POINTS[i]}</em>` : ''}</li>`).join('');
     table.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, race.order[i].driver));
     const me = race.karts[race.hero].laps;
     const other = race.order[me.place === 1 ? 1 : 0].laps.finished;

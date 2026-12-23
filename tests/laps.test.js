@@ -2,6 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startLaps, countLaps, placeKarts } from '../game/src/race/lap-counter.js';
+import { KartRace } from '../game/src/race/kart-race.js';
+import { SCARECROWS } from '../game/src/rivals/scarecrows.js';
+import { placesByLap } from '../game/src/menus/lap-chart.js';
 import { TRACKS } from './tracks.js';
 
 const kartAt = (track, along, id = 0) => {
@@ -57,4 +60,20 @@ test('first over the line stays first, whatever happens behind', () => {
   assert.deepEqual(placeKarts([a, b, c]).map((kart) => kart.id), [0, 2, 1]);
   b.laps.total = 99999;
   assert.deepEqual(placeKarts([a, b, c]).map((kart) => kart.id), [0, 2, 1]);
+});
+
+test('the chart after a race shows the places that were driven', () => {
+  const race = new KartRace({ track: TRACKS[0], drivers: SCARECROWS, seed: 5 });
+  const crossed = [new Map(), new Map(), new Map()]; // lap by lap, when each kart came over the line
+  while (!race.over && race.clock < 200) {
+    race.step();
+    for (const kart of race.karts) if (kart.events.some((e) => e.kind === 'lap' || e.kind === 'finish')) crossed[kart.laps.done - 1].set(kart.id, race.clock);
+  }
+  const [grid, ...laps] = placesByLap(race);
+  assert.deepEqual(grid, [0, 1, 2, 3, 4, 5, 6, 7], 'the grid comes first');
+  laps.forEach((ids, lap) => {
+    assert.equal(new Set(ids).size, 8);
+    const clocks = ids.map((id) => crossed[lap].get(id));
+    assert.deepEqual(clocks, [...clocks].sort((a, b) => a - b), `lap ${lap + 1} is out of order`);
+  });
 });
