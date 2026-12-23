@@ -5,6 +5,9 @@ import { drawItemIcon } from './item-icons.js';
 import { HayMeter } from './hay-meter.js';
 import { RunningOrder } from './running-order.js';
 import { SpeedDial } from './speed-dial.js';
+import { HayLoop } from './hay-loop.js';
+import { driftStep } from '../growth/hay-rack.js';
+import { RoadTags } from './road-tags.js';
 import { hangSigns } from './land-signs.js';
 
 const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
@@ -29,9 +32,10 @@ export class RaceHud {
       <div class="chart-board sign"><b>${plan.name}</b><canvas class="map" width="440" height="400"></canvas><p>${plan.gaps.map(() => '<i>?</i>').join('')}<span>shortcuts</span></p></div>
       <div class="place"><b></b><i></i></div>
       <div class="dial sign"><canvas class="scale" width="260" height="190"></canvas><b></b><span></span></div>
-      <div class="rack sign"><canvas class="hay" width="230" height="158"></canvas><p><kbd>Space</kbd>burn it</p><p><kbd>Q</kbd>drop it</p></div>
+      <div class="rack sign"><canvas class="hay" width="230" height="158"></canvas><p class="burn"></p><p><kbd>Q</kbd>drop it</p></div>
       <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
       <div class="call"></div>
+      <div class="loop"></div>
       <div class="keys sign"><span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span></div>`;
     this.lap = root.querySelector('.lap b');
     this.laps = root.querySelector('.lap i');
@@ -46,6 +50,9 @@ export class RaceHud {
     this.hay = new HayMeter(root.querySelector('.hay'));
     this.dial = new SpeedDial(root.querySelector('.dial'), mapColours(plan.look));
     this.order = this.alone ? null : new RunningOrder(root.querySelector('.order'), race);
+    this.loop = new HayLoop(root.querySelector('.loop'));
+    this.tags = this.alone ? null : new RoadTags(root, race);
+    this.burn = root.querySelector('.burn');
     this.watch = root.querySelector('.watch b');
     this.watch.parentNode.hidden = this.alone; // a time trial wears its clock in big letters
     this.ways = [...root.querySelectorAll('.chart-board i')];
@@ -92,7 +99,7 @@ export class RaceHud {
 
   hear(event) {
     const { race } = this;
-    if (event.kind === 'struck' && event.from === race.hero && event.kart !== race.hero) this.say(`Got ${race.karts[event.kart].driver.name}!`, 1.3, 'got');
+    if (event.kind === 'struck' && event.from === race.hero && event.kart !== race.hero) this.say(`Got ${race.karts[event.kart].driver.name}!`, 1.6, 'got rule', 'one hit, one loop, no more');
     if (event.kind === 'stumble' && event.from === race.hero && event.kart !== race.hero) this.say(`${race.karts[event.kart].driver.name} hit your bale!`, 1.3, 'got');
     if (event.kart !== race.hero) return;
     if (event.kind === 'stumble') this.say(event.from === race.hero ? 'Your own bale!' : `${race.karts[event.from].driver.name}'s bale!`, 1.3, 'ouch');
@@ -137,12 +144,30 @@ export class RaceHud {
     this.say(name, 2.4, lead > 0 ? 'got' : 'ouch', `${Math.abs(lead).toFixed(2)} s ${lead > 0 ? 'ahead of' : 'behind'} your ghost`);
   }
 
+  /** How much of a shortcut has been cut already, 0 to 1. */
+  #mown(gap) {
+    return gap.samples.filter((p) => this.race.field.isCut(p[0], p[1])).length / gap.samples.length;
+  }
+
   /** Whoever comes first pays for the shortcut and opens it to all the others. */
   #found(gap) {
-    const { field } = this.race;
-    const cut = gap.samples.filter((p) => field.isCut(p[0], p[1])).length / gap.samples.length;
-    const news = this.alone ? 'cut it once and it stays open' : cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open';
+    const news = this.alone ? 'cut it once and it stays open' : this.#mown(gap) < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open';
     this.say('Shortcut found!', 2.4, 'find', `${gap.name}: ${news}`);
+  }
+
+  /** Out of a shortcut and back on the road: the places it won, if it won any. */
+  #wayOut(kart) {
+    if (this.alone) return;
+    if (kart.gap >= 0) {
+      const gap = this.race.track.gaps[kart.gap];
+      this.way ??= { gap, place: kart.laps.place, cut: this.#mown(gap) < 0.5 };
+      return;
+    }
+    if (!this.way || kart.spin.busy) return;
+    const { gap, place, cut } = this.way;
+    this.way = null;
+    const now = kart.laps.place;
+    if (now < place) this.say(`Shortcut: ${place}${ordinal(place)} to ${now}${ordinal(now)}!`, 2.4, 'find rule', cut ? `${gap.name}, mown by you` : `by way of ${gap.name}`);
   }
 
   /** Once a race, when you have left the lane for a second and cut beside it: what that is worth. */
@@ -178,9 +203,9 @@ export class RaceHud {
     const kart = race.karts[race.hero];
     if (race.clock < 0) {
       const n = Math.ceil(-race.clock);
-      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', n > 1 ? 'hold Space, let go on Mow!' : ''));
+      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', [, '', 'hold Space, let go on Mow!', 'mow your own line, burn the hay'][n]));
     } else if (race.clock < 1) this.#set('count', 0, () => this.say('Mow!', 1, 'count'));
-    this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1] && this.camera?.stand !== 'behind', (on) => this.keys.classList.toggle('show', on));
+    this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1] && this.scene?.chase.stand !== 'behind', (on) => this.keys.classList.toggle('show', on));
     this.#set('watch', clockText(kart.laps.finished || Math.max(0, race.clock)).slice(0, -1), (v) => { this.watch.textContent = v; });
     this.#set('lap', Math.min(kart.laps.done + 1, race.lapsToRun), (v) => {
       this.lap.textContent = v;
@@ -199,16 +224,27 @@ export class RaceHud {
       this.hand.classList.toggle('full', v !== null);
       drawItemIcon(this.icon, v);
     });
-    this.hay.draw(kart.rack, race.clock);
+    // In a drift the bales light up one by one: that many burn when the key is let go.
+    const lit = kart.drift ? Math.min(driftStep(kart.driftTime), kart.rack.bales) : 0;
+    this.hay.draw(kart.rack, race.clock, lit);
+    this.#set('lit', lit, (n) => {
+      this.burn.innerHTML = n ? `<b>let go: burn ${n}!</b>` : '<kbd>Space</kbd>burn it';
+    });
     this.dial.draw(kart, dt);
     this.order?.draw();
     // Facing back along the road for more than a moment.
     const way = race.track.place(kart.laps.along).heading - kart.heading;
     this.backwards = Math.cos(way) < -0.35 && kart.speed > 3 && !kart.spin.busy ? (this.backwards ?? 0) + dt : 0;
     if (this.backwards > 1 && this.calling <= 0) this.say('Turn round', 0.8);
+    this.#wayOut(kart);
     this.#ownLine(kart, dt);
     this.#fireAhead(kart);
     this.map.draw(dt);
+    this.loop.draw(kart);
+    // Shown all through the first lap, and again when it counts most: on the way home.
+    const { done, along } = kart.laps;
+    const choosing = done === 0 ? race.clock > 4 : done === race.lapsToRun - 1 && along > race.track.length * 0.6;
+    if (this.scene) this.tags?.draw(this.scene.camera, dt, choosing);
     if (this.calling > 0) {
       this.calling -= dt;
       if (this.calling <= 0) this.call.className = 'call';

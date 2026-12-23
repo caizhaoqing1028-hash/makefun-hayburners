@@ -143,7 +143,7 @@ export class GrowthBlades {
           float wild = place.a;
           float kerb = (place.g * 255.0 - 128.0) / 12.0;
           float beyond = smoothstep(0.1, 0.9, (place.b * 255.0 - 128.0) / 12.0) * step(0.001, reaped) * (1.0 - wild);
-          float full = place.r * 1.6 * tall * (1.0 - beyond * reaped);
+          float full = place.r * 1.6 * mix(tall, 1.2, wild) * (1.0 - beyond * reaped); // what grows wild in the gaps is tall as it is
           float high = full * position.y * smoothstep(0.08, 0.95, grown + (hash21(at * 7.3) - 0.5) * 0.12);
           high = mix(max(high, 0.0), 0.0, step(-0.32, kerb) * step(kerb, 0.42) * (1.0 - wild));
           // The heath fire: nothing stands behind it, and what is about to burn glows.

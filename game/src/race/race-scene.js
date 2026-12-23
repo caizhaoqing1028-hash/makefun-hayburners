@@ -22,6 +22,7 @@ import { FireLine } from '../scene/fire-line.js';
 import { ChaffAndFire } from '../scene/chaff-and-fire.js';
 import { TyreMarks } from '../scene/tyre-marks.js';
 import { RaceSpectacle } from '../scene/race-spectacle.js';
+import { HayStream } from '../scene/hay-stream.js';
 import { LOOKS } from '../scene/looks.js';
 import { eyeLight } from '../scene/shed-materials.js';
 
@@ -66,7 +67,8 @@ export class RaceScene {
     if (this.ghost) this.scene.add(this.ghost.root);
     this.spectacle = new RaceSpectacle(race, this.look, this.fly, this.marks);
     this.spectacle.attach(this.karts);
-    this.scene.add(this.spectacle.group);
+    this.stream = new HayStream(this.karts, this.look);
+    this.scene.add(this.spectacle.group, this.stream.mesh);
     this.before = race.karts.map((kart) => this.#where(kart));
     this.poses = this.before.map((p) => ({ ...p }));
     this.time = 0;
@@ -117,6 +119,7 @@ export class RaceScene {
     this.helper.step(dt, this.time, this.fly);
     this.fireLine?.step(this.poses[this.focus], this.time);
     this.spectacle.step(dt, this.time, this.focus);
+    this.stream.step(race.karts, dt, this.time);
     this.fly.step(dt, this.camera.position);
     this.#film(race.karts[this.focus], this.poses[this.focus], dt);
   }

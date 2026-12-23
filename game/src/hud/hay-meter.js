@@ -13,14 +13,15 @@ export class HayMeter {
     this.shown = '';
   }
 
-  draw({ bales, loose, burning }, clock = 0) {
+  /** `lit` is how many of the bales would burn if the drift were let go now. */
+  draw({ bales, loose, burning }, clock = 0, lit = 0) {
     const part = bales < RACK_SIZE ? Math.floor(loose * 14) / 14 : 0;
-    const now = `${bales} ${part} ${burning > 0 ? Math.floor(clock * 20) : ''}`;
+    const now = `${bales} ${part} ${lit} ${burning > 0 ? Math.floor(clock * 20) : ''}`;
     if (now === this.shown) return;
     this.shown = now;
     this.canvas.classList.toggle('burning', burning > 0);
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    SPOTS.forEach((spot, i) => this.#bale(spot, i < bales ? 1 : i === bales ? part : 0));
+    SPOTS.forEach((spot, i) => this.#bale(spot, i < bales ? 1 : i === bales ? part : 0, i < bales && i >= bales - lit));
     if (burning > 0) this.#blaze(clock);
   }
 
@@ -43,7 +44,7 @@ export class HayMeter {
     }
   }
 
-  #bale([x, y], full) {
+  #bale([x, y], full, hot) {
     const { g } = this;
     const { wide, high } = BALE;
     const box = () => {
@@ -56,7 +57,7 @@ export class HayMeter {
     g.fill();
     g.clip();
     if (full > 0) {
-      g.fillStyle = full === 1 ? '#ffc93c' : '#d9b45c';
+      g.fillStyle = hot ? '#ff8420' : full === 1 ? '#ffc93c' : '#d9b45c';
       g.fillRect(x, y + high * (1 - full), wide, high * full);
       g.strokeStyle = 'rgba(148, 92, 18, 0.55)';
       g.lineWidth = 4;
@@ -78,6 +79,10 @@ export class HayMeter {
     box();
     g.lineWidth = full === 1 ? 9 : 6;
     g.strokeStyle = full === 1 ? INK : 'rgba(255, 246, 224, 0.75)';
+    g.stroke();
+    if (!hot) return;
+    g.lineWidth = 4;
+    g.strokeStyle = '#fff2a8';
     g.stroke();
   }
 }

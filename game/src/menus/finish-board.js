@@ -1,4 +1,4 @@
-// After the line: from which place to which, time, laps, shortcuts found, and what everyone else did.
+// After the line: from which place to which and by how much, then times, shortcuts found and what everyone else did.
 import { clockText, ordinal } from '../hud/race-hud.js';
 import { drawHead } from './head-badges.js';
 import { hangSigns } from '../hud/land-signs.js';
@@ -13,6 +13,7 @@ function waysFound(gaps, found, clue = 'violet flowers') {
   return `<b>${names.length} shortcut${names.length > 1 ? 's' : ''} found</b><span>${names.join(' and ')}${left ? `<i>${left} more by the ${clue}</i>` : ''}</span>`;
 }
 
+const TO = '<svg viewBox="0 0 24 28"><path d="M4 4l16 10-16 10z"/></svg>';
 const big = (place) => `${place}<i>${ordinal(place)}</i>`;
 
 export class FinishBoard {
@@ -32,12 +33,12 @@ export class FinishBoard {
     const won = alone ? !ghost || lead > 0 : place === 1;
     const trial = `<b>${clockText(finished)}</b><span>${!ghost ? 'A ghost to beat' : won ? 'Faster than your ghost' : 'Your ghost was faster'}</span>`;
     this.root.innerHTML = `
-      <section class="board ${won ? 'won' : ''}">
-        <div class="headline ${alone ? 'trial' : ''}">${alone ? trial : `${from === place ? '' : `<b class="from">${big(from)}</b><u></u>`}<b>${big(place)}</b><span>${won ? 'First over the line' : place <= 3 ? 'On the hay' : 'Home in one piece'}</span>`}</div>
+      <header class="result ${won ? 'won' : ''} ${alone ? 'trial' : ''}">${alone ? trial : `<p>${from === place ? '' : `<b class="from">${big(from)}</b>${TO}`}<b>${big(place)}</b></p><span>${won ? 'first over the line' : place <= 3 ? 'on the hay' : 'home in one piece'}</span>`}</header>
+      <section class="board">
         <dl>
           ${alone ? '' : `<div><dt>Race</dt><dd>${clockText(finished)}${news.race ? '<em>best yet</em>' : ''}</dd></div>`}
           <div><dt>Best lap</dt><dd>${clockText(best)}${news.lap ? '<em>best yet</em>' : ''}</dd></div>
-          <div class="gap">${ghost ? `<dt>${won ? 'Ahead by' : 'Behind by'}</dt><dd>${Math.abs(lead).toFixed(2)} s</dd>` : ''}</div>
+          ${ghost ? `<div><dt>${won ? 'Ahead by' : 'Behind by'}</dt><dd>${Math.abs(lead).toFixed(2)} s</dd></div>` : ''}
         </dl>
         ${alone ? '' : '<div class="course"><div></div><ol class="table"></ol></div>'}
         <ul class="laps ${alone ? '' : 'under'}">${alone ? '' : '<li>Grid</li>'}${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">${alone ? `Lap ${i + 1}` : ''}<b>${clockText(t)}</b></li>`).join('')}</ul>
@@ -71,7 +72,9 @@ export class FinishBoard {
     const me = race.karts[race.hero].laps;
     const other = race.order[me.place === 1 ? 1 : 0].laps.finished;
     const cents = (t) => Math.round(t * 100); // the gap between the two times as they are shown
-    if (other) this.root.querySelector('.gap').innerHTML = `<dt>${me.place === 1 ? 'Won by' : 'Behind first'}</dt><dd>${(Math.abs(cents(other) - cents(me.finished)) / 100).toFixed(2)} s</dd>`;
+    if (!other) return;
+    const gap = `${(Math.abs(cents(other) - cents(me.finished)) / 100).toFixed(2)} s`;
+    this.root.querySelector('.result span').textContent = me.place === 1 ? `won by ${gap}` : `${gap} behind the winner`;
   }
 
   /** The end of a cup: the points, and who stands on the hay. */

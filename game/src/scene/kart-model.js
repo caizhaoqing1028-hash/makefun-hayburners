@@ -9,6 +9,7 @@ const WHEELS = [
   { part: 'wheel_rear', x: 0.68, z: -0.54, r: 0.345 },
   { part: 'wheel_rear', x: -0.68, z: -0.54, r: 0.345 },
 ];
+const [ARM_ROOT, ARM] = [0.78, 1.73]; // where an end of the reel slides out, and how long it is
 const BALE_SPOTS = [[-0.235, 0.715, -0.84], [0.235, 0.715, -0.84], [0, 0.975, -0.84]];
 const ease = (v, goal, rate, dt) => v + (goal - v) * (1 - Math.exp(-rate * dt));
 
@@ -52,7 +53,7 @@ export class KartModel {
     });
     this.arms = [-1, 1].map((hand) => {
       const hinge = new THREE.Group();
-      hinge.position.set(hand * 0.78, 0.31, 1.06);
+      hinge.position.set(hand * ARM_ROOT, 0.31, 1.06);
       const arm = take('deckarm');
       if (hand < 0) arm.rotation.z = Math.PI;
       hinge.add(arm);
@@ -77,7 +78,7 @@ export class KartModel {
     });
     this.squash = 0;
     this.squashSpeed = 0;
-    this.deck = 0;
+    this.reach = 0; // how far the reel's ends are out
     this.nod = 0;
     this.lastSpeed = 0;
     this.tilt = new THREE.Quaternion();
@@ -136,11 +137,12 @@ export class KartModel {
       bale.visible = there || size > 0.05;
       bale.scale.setScalar(size);
     });
-    this.deck = ease(this.deck, kart.wideDeck > 0.25 ? 1 : 0, 9, dt);
+    // As wide as the reel mows: a drift slides its two ends out, the wide deck runs them right out.
+    this.reach = ease(this.reach, kart.drift || kart.wideDeck > 0.25 ? kart.reelWidth / 2 - ARM_ROOT : 0, 11, dt);
+    const thick = Math.min(1, 0.4 + this.reach * 1.5);
     for (const { hinge, hand } of this.arms) {
-      hinge.visible = this.deck > 0.02;
-      hinge.rotation.z = hand * (1 - this.deck) * 1.4;
-      hinge.scale.setScalar(0.25 + 0.85 * this.deck);
+      hinge.visible = this.reach > 0.05;
+      hinge.scale.set(Math.max(0.01, this.reach / ARM), thick, thick);
       hinge.children[0].rotation.x += 22 * dt * hand;
     }
     for (const w of this.wheels) {

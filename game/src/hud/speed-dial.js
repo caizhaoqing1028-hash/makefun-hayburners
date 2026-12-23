@@ -2,6 +2,7 @@
 // it run, and burning hay takes it past both. The scale wears the colours of the land.
 import { TOP_SPEED, speedThrough } from '../karts/steer-and-drift.js';
 import { ROAD_GROWTH } from '../growth/mow-field.js';
+import { RACK_SIZE } from '../growth/hay-rack.js';
 
 const KMH = 3.6;
 const FULL = 140;
@@ -39,7 +40,8 @@ export class SpeedDial {
     if (kart.rack.burning > 0) return 'burning hay';
     if (kart.air) return 'in the air';
     if (kart.thick > ROAD_GROWTH * 1.3) return 'wild growth';
-    return kart.mowing > 0.3 ? 'mowing: + hay' : 'cut lane: fast';
+    if (kart.mowing > 0.3) return kart.rack.bales < RACK_SIZE ? 'mowing: + hay' : 'rack full: burn it';
+    return 'cut lane: fast';
   }
 
   #needle(kmh) {
