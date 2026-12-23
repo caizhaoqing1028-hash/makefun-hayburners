@@ -6,7 +6,7 @@ import { makeDice } from '../race/dice.js';
 const KERB = 1.5;
 const EDGES = {
   rails: { post: [0.17, 1.4], rails: [0.5, 0.95], thick: [0.07, 0.17], sag: 0 },
-  bales: { post: [0.13, 1.15], rails: [0.45, 0.85], thick: [0.035, 0.035], sag: 0 },
+  bales: { post: [0.2, 1.5], rails: [0.62, 1.12], thick: [0.05, 0.09], sag: 0.05 },
   rope: { post: [0.15, 1.15], rails: [0.42, 0.82], thick: [0.06, 0.06], sag: 0.13 },
   stones: { courses: 3 }, // a dry wall of loose slabs
 };
@@ -171,6 +171,11 @@ export function buildRoadside(track, look, puffs, materials) {
     }
   }
   if (posts.length) group.add(instanced(bevelBox(edge.post[0], edge.post[1], edge.post[0], 0.03), wood, posts));
+  if (posts.length && look.postCap) {
+    // A painted head on every post, to be seen over standing wheat.
+    const cap = bevelBox(edge.post[0] * 1.16, edge.post[1] * 0.3, edge.post[0] * 1.16, 0.03).translate(0, edge.post[1] * 0.72, 0);
+    group.add(instanced(cap, new THREE.MeshStandardMaterial({ roughness: 0.6, color: look.postCap }), posts));
+  }
   if (slabs.length) group.add(instanced(slab(), new THREE.MeshStandardMaterial({ roughness: 0.95 }), slabs));
   if (rails.length) group.add(instanced(bevelBox(edge.thick[0], edge.thick[1], 2, 0.015), wood, rails));
   if (bales.length) {

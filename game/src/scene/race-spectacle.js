@@ -52,24 +52,24 @@ export class RaceSpectacle {
     const fz = Math.cos(nose);
     const wide = kart.reelWidth * 0.5;
     const colours = [growth.tip, growth.dry, this.look.cut.light, hay];
-    // A fountain of clippings over the reel; far karts get by with a few.
+    // Clippings part to both sides of the reel like a bow wave; far karts get by with a few.
     const me = this.race.karts[watched];
     const near = Math.max(0.15, 1 - Math.hypot(kart.x - me.x, kart.z - me.z) / 60);
-    const count = kart.mowing * dt * near * (kart.wideDeck > 0 ? 1050 : 420);
+    const count = kart.mowing * dt * near * (kart.wideDeck > 0 ? 1050 : kart === me ? 800 : 420);
     for (let n = Math.floor(count + Math.random()); n > 0; n--) {
       const side = (Math.random() * 2 - 1) * wide;
-      const out = Math.sign(side) * (0.6 + Math.random() * 3.4);
+      const out = Math.sign(side) * (1.8 + Math.random() * (kart === me ? 7 : 4.2));
       const up = Math.random();
       this.fly.flake({
         x: kart.x + fx * 1.05 - fz * side,
         y: kart.y + 0.35 + Math.random() * 0.3,
         z: kart.z + fz * 1.05 + fx * side,
-        vx: Math.sin(kart.heading) * kart.speed * (0.66 + up * 0.3) - fz * out,
-        vy: 1.8 + up * 5.4,
-        vz: Math.cos(kart.heading) * kart.speed * (0.66 + up * 0.3) + fx * out,
+        vx: Math.sin(kart.heading) * kart.speed * (0.5 + up * 0.3) - fz * out,
+        vy: 1.6 + up * 4.2,
+        vz: Math.cos(kart.heading) * kart.speed * (0.5 + up * 0.3) + fx * out,
         colour: pick(colours),
-        size: 0.1 + Math.random() * Math.random() * 0.3,
-        life: 0.6 + Math.random() * 0.6,
+        size: 0.09 + Math.random() * Math.random() * 0.24,
+        life: 0.5 + Math.random() * 0.5,
         drag: 1.1,
         fall: 11,
       });
