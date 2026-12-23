@@ -2,7 +2,7 @@
 export const LOOKS = {
   // Late sun on a green valley.
   meadow: {
-    sky: { top: '#2a7fd6', middle: '#9fd0ee', low: '#ffd38a', sun: '#ffdf9e', cloud: '#fff1da' },
+    sky: { top: '#2a7fd6', middle: '#9fd0ee', low: '#ffd38a', sun: '#ffdf9e', cloud: '#f3e4d2', crest: '#fff6e2' },
     dust: '#d9cba2',
     sun: { colour: '#ffd092', strength: 5.7, height: 24, bearing: 62, rays: 0.55 },
     fill: { sky: '#a8cdf0', ground: '#6b7f3a', strength: 0.62 },
@@ -55,7 +55,7 @@ export const LOOKS = {
   },
   // Blue hour in the reeds, by lantern light.
   fen: {
-    sky: { top: '#0c1a52', middle: '#2c4fa6', low: '#7f8fd8', sun: '#e8f0ff', cloud: '#6f86cc', stars: 0.9, moon: 1 },
+    sky: { top: '#0c1a52', middle: '#2c4fa6', low: '#7f8fd8', sun: '#e8f0ff', cloud: '#5a70b8', crest: '#8fa6e8', stars: 0.9, moon: 1, heaps: 0.75 },
     dust: '#7f9cc8',
     sun: { colour: '#b4ccff', strength: 2.7, height: 30, bearing: 40, rays: 0 },
     fill: { sky: '#5f82dc', ground: '#1a4a48', strength: 1.5 },
@@ -83,7 +83,7 @@ export const LOOKS = {
   },
   // Sundown on the heather, with the heath on fire.
   moor: {
-    sky: { top: '#2b2378', middle: '#c9557c', low: '#ffa552', sun: '#ffb870', cloud: '#94508c' },
+    sky: { top: '#2b2378', middle: '#c9557c', low: '#ffa552', sun: '#ffb870', cloud: '#94508c', crest: '#ff9f86' },
     dust: '#c0a0ae',
     sun: { colour: '#ffb27a', strength: 4.8, height: 15, bearing: 258, rays: 0.45 },
     fill: { sky: '#a48cf0', ground: '#6e4060', strength: 1.2 },
