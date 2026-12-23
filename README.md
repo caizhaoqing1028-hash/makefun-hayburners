@@ -6,7 +6,7 @@
 [![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
-![Last lap on Cinder Moor: Burl and Pail slide side by side, Burl's reel in the heather, three hoops ahead and the heath fire beyond the wall](screenshots/1-cover.jpg)
+![First lap on Cinder Moor: Burl slides along the edge of the standing heather towards the hoops, bees in hand, with Nip and Rosie throwing sparks ahead of him](screenshots/1-cover.jpg)
 
 Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a mowing
 reel on the nose, and whoever drives somewhere first cuts the road open for everybody else.
