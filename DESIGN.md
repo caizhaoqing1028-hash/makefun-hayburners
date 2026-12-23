@@ -133,12 +133,12 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 
 | Named in the criteria | Where to see it |
 |---|---|
-| track, items, lap counter | picture 1: road and kerb through the heather, a straw roller and a bramble seed hanging in their hoops, a wide deck just picked up and in hand, LAP 1/3 |
-| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, all eight by name, the count at 2, smoke over those who stoke their first bale |
-| a finish you can cross first | picture 4: Burl first through the gantry at 2:10.87, Pail 0.06 s behind and still in the picture |
-| lines worth learning, comebacks | picture 1: the lanes of the first two and the line Burl cuts between them, 0.2 s behind, and what that is worth in one short sentence; picture 4: the chart of the race, from 8th on the grid to 1st |
+| track, items, lap counter | picture 1: white fence, red and white kerb, the lanes mown so far, two straw rollers and a wide deck hanging in their hoops, LAP 1/3 |
+| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, all eight by name, the count at 2 |
+| a finish you can cross first | picture 4: Burl over the chequers first at 2:10.87, Pail still on them, 0.06 s behind |
+| lines worth learning, comebacks | picture 1: the lanes the leaders mowed and, beside them, the line Burl cuts through standing grass, 0.3 s behind, with what that is worth in one short sentence; picture 4: the chart of the race, from 8th on the grid to 1st |
 | shortcuts you find by trying | pictures 1 to 3: two question marks under the map; picture 4: one found, by name, and the clue to the other |
-| drift, boost | picture 1: Burl sideways, gold sparks at the second heat, three bales loaded; picture 4: hay burning out of both chimneys |
-| hits spin exactly once | picture 3: one crop circle, the bees flying off, and Gourdon, who sent them, driving past |
+| drift, boost | picture 1: Burl sideways with gold sparks at the second heat and three bales loaded, while Nip, Pail and Rosie burn theirs out of both chimneys |
+| hits spin exactly once | picture 3: one crop circle in the wheat, the tyre marks once round it, the bees flying off |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |
