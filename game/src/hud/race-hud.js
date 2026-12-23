@@ -32,7 +32,7 @@ export class RaceHud {
       <div class="rack sign"><canvas class="hay" width="230" height="158"></canvas><p><kbd>Space</kbd>burn it</p><p><kbd>Q</kbd>drop it</p></div>
       <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
       <div class="call"></div>
-      <div class="keys"></div>`;
+      <div class="keys sign"><span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span></div>`;
     this.lap = root.querySelector('.lap b');
     this.laps = root.querySelector('.lap i');
     this.place = root.querySelector('.place');
@@ -54,7 +54,6 @@ export class RaceHud {
     this.place.classList.toggle('clock', this.alone);
     this.shown = {};
     this.calling = 0;
-    this.keys.innerHTML = '<span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span>';
   }
 
   #set(key, value, apply) {

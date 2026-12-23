@@ -499,7 +499,7 @@ const moor = {
 };
 
 const LANDS = { meadow, harvest, fen, moor };
-const KINDS = { watch: 'watch', dial: 'dial', rack: 'rack', 'chart-board': 'map', board: 'board', hand: 'hand', field: 'field', about: 'field' };
+const KINDS = { watch: 'watch', dial: 'dial', rack: 'rack', 'chart-board': 'map', board: 'board', sheet: 'board', hand: 'hand', field: 'field', about: 'field', keys: 'field' };
 
 /** Puts a board of the land's own stuff behind one sign, and over it whatever moves: flowers, wheat, tassels, embers. */
 export function hangSign(sign, land, i = 0) {

@@ -141,6 +141,7 @@ export class RaceDay {
       return;
     }
     this.sheet.open({
+      land: this.loop.race.track.plan.look,
       muted: this.ears.muted,
       onBack: () => this.#pause(false),
       onAgain: () => this.#go(this.onTrack, this.grid),
