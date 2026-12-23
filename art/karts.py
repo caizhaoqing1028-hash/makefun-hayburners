@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
+from mathutils import Matrix, Vector
 from kart_shells import shells
 from shed import *
 
@@ -178,18 +179,32 @@ def face(y, z, w=0.09, size=0.035, smile=True, tilt=0.0):
     return p
 
 
-def hat(z, r=0.32, band="trim", back=0.0, push=0.12):
-    """A straw hat, pushed back off the forehead so the face shows from above."""
+def hat(z, r=0.37, band="barnred", back=0.0, push=0.12):
+    """A straw hat, pushed back off the forehead so the face shows from above, with a crow's feather in the band."""
     at, rot = (0, back, z), (-push, 0.05, 0)
-    return [lathe([(0.0, 0.17), (0.1, 0.165), (0.145, 0.13), (0.165, 0.02), (0.18, 0.0), (r * 0.8, -0.015), (r, 0.02), (r * 0.99, 0.035), (r * 0.8, 0.002), (0.17, 0.02)], at, "straw", 30, rot=rot),
-            lathe([(0.168, 0.02), (0.176, 0.025), (0.166, 0.07), (0.158, 0.07)], at, band, 30, rot=rot)]
+    p = [lathe([(0.0, 0.2), (0.08, 0.215), (0.15, 0.222), (0.186, 0.195), (0.2, 0.1), (0.209, 0.022), (0.226, 0.014), (r * 0.82, 0.006), (r * 0.985, 0.05), (r, 0.032), (r * 0.82, -0.014), (0.208, -0.004)], at, "straw", 34, rot=rot),
+         lathe([(0.206, 0.02), (0.219, 0.03), (0.212, 0.09), (0.199, 0.092)], at, band, 34, rot=rot)]
+    turn = Matrix.Translation(Vector(at)) @ Matrix.Rotation(rot[1], 4, "Y") @ Matrix.Rotation(rot[0], 4, "X")
+    for k in range(13):
+        a = k * 2.4 + 0.3
+        out = Vector((math.cos(a), math.sin(a), 0.12))
+        p.append(straw(turn @ (Vector((out.x, out.y, 0)) * r * 0.97 + Vector((0, 0, 0.035))), turn.to_3x3() @ out, 3, 0.085, 0.5, seed=60 + k, thick=0.006))
+    # the feather: a quill and two rows of barbs, leaning back
+    quill = [Vector((0.2, 0.05, 0.05)), Vector((0.225, 0.1, 0.2)), Vector((0.225, 0.19, 0.34)), Vector((0.2, 0.3, 0.43))]
+    p.append(tube([turn @ q for q in quill], 0.007, "cream", 5, sub=4))
+    for side in (-1, 1):
+        for a, b, wide in ((0, 1, 0.03), (1, 2, 0.05), (2, 3, 0.036)):
+            q, w = quill[a], quill[b]
+            off = Vector((0.45 * side, 0.75 * side, -0.35 * side)) * wide
+            p.append(sheet([turn @ q, turn @ (q + off * (1 if a else 0.5)), turn @ (w + off * (0.15 if b == 3 else 1)), turn @ w], "crow", 0.008, 0.002))
+    return p
 
 
 def heads():
     out = []
     # Burl: a stuffed sack under a straw hat
     p = [lathe([(0, -0.02), (0.07, -0.02), (0.075, 0.03), (0.17, 0.09), (0.195, 0.2), (0.175, 0.31), (0.1, 0.37), (0, 0.38)], (0, 0, 0), "sack", 26)]
-    p += hat(0.31, back=0.03, push=0.36) + face(-0.187, 0.215, 0.085, 0.045)
+    p += hat(0.3, back=0.025, push=0.34) + face(-0.187, 0.215, 0.085, 0.045)
     p += [ball(0.04, (s * 0.137, -0.135, 0.15), "blush", (1, 0.4, 0.85), 2) for s in (-1, 1)]
     p.append(tube([(math.cos(a) * 0.078, math.sin(a) * 0.078, 0.02) for a in (2 * pi * k / 8 for k in range(8))], 0.014, "twine", closed=True, sub=3, steps=6))
     for k in range(9):
