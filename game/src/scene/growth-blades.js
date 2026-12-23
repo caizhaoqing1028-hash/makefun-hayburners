@@ -30,8 +30,13 @@ function flowerHead(x, high, z, tilt, roll, turn, petals, root, shape, lean, ind
   index.push(at[0], at[1], at[2], at[0], at[2], at[3]);
 }
 
+// Where a blade is jointed and how wide it is there. Corn is a thin stalk with a fat ear on it.
+const LEAF = (joints) => Array.from({ length: joints }, (_, j) => [j / joints, 1 - (j / joints) * 0.45]);
+const CORN = [[0, 0.62], [0.36, 0.46], [0.6, 0.5], [0.79, 1.65]];
+
 /** One square's worth of blades: position holds the root spot and the place along the blade. */
-function plantSquare({ tufts, blades, joints, wide }, dice, flowersEvery) {
+function plantSquare({ tufts, blades, joints, wide }, dice, flowersEvery, eared) {
+  const cuts = eared && joints > 1 ? CORN.filter((_, j) => joints > 2 || j !== 1) : LEAF(joints);
   const root = [];
   const shape = [];
   const lean = [];
@@ -53,15 +58,13 @@ function plantSquare({ tufts, blades, joints, wide }, dice, flowersEvery) {
         shape.push(side * wide * (bloom ? 0.4 : 1), up, turn, kind);
         lean.push(tilt, dice());
       };
-      for (let j = 0; j < joints; j++) {
-        const up = j / joints;
-        const taper = 1 - up * 0.45;
+      for (const [up, taper] of cuts) {
         put(-taper, up, 0);
         put(taper, up, 0);
       }
       put(0, 1, 0);
-      for (let j = 0; j < joints - 1; j++) index.push(start + j * 2, start + j * 2 + 1, start + j * 2 + 2, start + j * 2 + 1, start + j * 2 + 3, start + j * 2 + 2);
-      const last = start + (joints - 1) * 2;
+      for (let j = 0; j < cuts.length - 1; j++) index.push(start + j * 2, start + j * 2 + 1, start + j * 2 + 2, start + j * 2 + 1, start + j * 2 + 3, start + j * 2 + 2);
+      const last = start + (cuts.length - 1) * 2;
       index.push(last, last + 1, last + 2);
       if (bloom) {
         flowerHead(bx, high, bz, tilt, dice(), dice() * 6.28, joints > 1 ? 5 : 0, root, shape, lean, index);
@@ -91,6 +94,8 @@ export class GrowthBlades {
       gapFlower: { value: new THREE.Color(look.gapFlower) },
       glow: { value: look.growth.glow ?? 0 },
       heart: { value: new THREE.Color(look.flowerHeart ?? '#ffcc22') },
+      grain: { value: new THREE.Color(look.growth.grain ?? look.growth.dry) },
+      chaff: { value: new THREE.Color(look.growth.chaff ?? look.growth.root) },
       ears: { value: look.growth.ears ?? 0 },
       tall: { value: look.growth.tall ?? 1 },
       stubble: { value: look.cut.stubble ?? 0.07 }, // metres the reel leaves standing
@@ -103,7 +108,7 @@ export class GrowthBlades {
     };
     const dice = makeDice(77);
     this.rings = RINGS.map((ring, r) => {
-      const geometry = plantSquare({ ...ring, tufts: Math.round(ring.tufts * thick) }, dice, look.flowersEvery?.[r] ?? [42, 60, 84][r]);
+      const geometry = plantSquare({ ...ring, tufts: Math.round(ring.tufts * thick) }, dice, look.flowersEvery?.[r] ?? [42, 60, 84][r], look.growth.ears > 0);
       const spots = new THREE.InstancedBufferAttribute(new Float32Array(1200 * 2), 2);
       spots.setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('square', spots);
@@ -128,7 +133,7 @@ export class GrowthBlades {
           ${MAP_WORDS}
           attribute vec4 shape; attribute vec2 lean; attribute vec2 square;
           uniform vec3 root, tip, dry, gapRoot, gapTip, gapFlower; uniform vec3 flowers[4]; uniform vec4 crowd[8]; uniform float ears, tall, reaped, stubble; uniform vec3 heart, reapedTip, cutLight, cutDark; uniform vec4 startLine;
-          varying vec3 vBlade; varying float vUp; varying float vHeat;`)
+          varying vec3 vBlade; varying float vUp; varying float vHeat; varying vec2 vEar;`)
         .replace('#include <begin_vertex>', /* glsl */ `
           vec2 at = square + position.xz;
           vec2 spot = mapSpot(at);
@@ -182,9 +187,7 @@ export class GrowthBlades {
             float drift = noise21(at * 0.07 + 31.0) * 0.7 + noise21(at * 0.33) * 0.3;
             if (high < 0.2 || (drift < 0.5 && wild < 0.5)) transformed.y = -50.0;
           } else {
-            // Wheat is a thin stalk with a fat ear on it.
-            float ear = ears * smoothstep(0.45, 0.62, up);
-            transformed.xz += face * shape.x * (0.45 + 0.55 * min(1.0, high * 1.6)) * (1.0 + 0.5 * wild) * mix(1.0, mix(0.62, 1.55, ear), ears);
+            transformed.xz += face * shape.x * (0.45 + 0.55 * min(1.0, high * 1.6)) * (1.0 + 0.5 * wild);
             if (high < 0.03) transformed.y = -50.0;
           }
           float patchy = noise21(at * 0.12) * 0.65 + noise21(at * 0.6) * 0.35;
@@ -199,14 +202,23 @@ export class GrowthBlades {
           vBlade = mix(vBlade, mix(stalk * 0.74, mix(stalk * (1.0 + 0.42 * lean.y), tip, step(0.9, lean.y) * 0.6), up), shorn);
           if (bloom > 0.5) vBlade = mix(flowers[int(mod(floor(noise21(at * 0.045 + 7.0) * 9.0) + step(0.86, lean.y), 4.0))], gapFlower, step(0.5, wild)) * (0.62 + 0.42 * min(1.0, shape.x));
           if (bloom > 1.5) vBlade = heart;
-          vUp = up;`)
+          vUp = up;
+          vEar = vec2(sign(shape.x), ears * (1.0 - shorn) * (1.0 - 0.8 * wild) * (1.0 - 0.6 * beyond) * step(bloom, 0.5));`)
         .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(transformed, 1.0);\ngl_Position = projectionMatrix * mvPosition;')
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);')
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vBlade; varying float vUp; varying float vHeat; uniform vec3 through; uniform float glow;')
-        .replace('#include <color_fragment>', 'diffuseColor.rgb = vBlade;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vBlade; varying float vUp; varying float vHeat; varying vec2 vEar; uniform vec3 through, grain, chaff; uniform float glow;')
+        .replace('#include <color_fragment>', /* glsl */ `
+          diffuseColor.rgb = vBlade;
+          #if RING < 2
+            // Grains in two rows up the ear, left and right out of step.
+            float along = (vUp - 0.6) / 0.4;
+            float seat = fract(along * 6.0 - abs(vEar.x) * 0.8 + 0.5 * step(0.0, vEar.x));
+            float plump = smoothstep(0.0, 0.32, seat) * (1.0 - 0.45 * smoothstep(0.62, 1.0, seat)) * smoothstep(0.02, 0.3, abs(vEar.x));
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(chaff, grain, plump), vEar.y * smoothstep(-0.06, 0.04, along));
+          #endif`)
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
         .replace('#include <opaque_fragment>', /* glsl */ `
           vec3 toEye = normalize(vViewPosition);

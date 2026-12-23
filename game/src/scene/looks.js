@@ -31,7 +31,7 @@ export const LOOKS = {
     sun: { colour: '#fff0cc', strength: 5.6, height: 56, bearing: 205, rays: 0 },
     fill: { sky: '#bcd8ff', ground: '#c2933c', strength: 0.75 },
     haze: { colour: '#dfe8dc', near: 150, far: 900 },
-    growth: { root: '#6a3a08', tip: '#dc8810', dry: '#f3b42a', gapRoot: '#4c5e1a', gapTip: '#8fae3c', ears: 1, tall: 1.2 },
+    growth: { root: '#5a2f06', tip: '#dc8810', dry: '#f3b42a', grain: '#ffaf26', chaff: '#8d4206', gapRoot: '#4c5e1a', gapTip: '#8fae3c', ears: 1, tall: 1.2 },
     cut: { light: '#edd89c', dark: '#dab675', stubble: 0.14 },
     hay: '#ffe08a',
     soil: '#a8723a',
