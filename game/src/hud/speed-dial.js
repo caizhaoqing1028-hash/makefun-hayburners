@@ -9,14 +9,14 @@ const [LOW, HIGH] = [Math.PI * 0.9, Math.PI * 2.1];
 const angle = (kmh) => LOW + (HIGH - LOW) * Math.min(1, Math.max(0, kmh / FULL));
 
 export class SpeedDial {
-  /** `paint` holds the map's colours for growth that stands and growth that is cut. */
+  /** `paint` holds the map's colours for growth that stands and growth that is cut, and where need be a hotter one for fire. */
   constructor(root, paint) {
     this.root = root;
     this.g = root.querySelector('.scale').getContext('2d');
     this.number = root.querySelector('b');
     this.why = root.querySelector('span');
     const slow = TOP_SPEED * speedThrough(ROAD_GROWTH) * KMH;
-    this.zones = [[0, slow, paint.stand], [slow, TOP_SPEED * KMH, paint.cut], [TOP_SPEED * KMH, FULL, '#ff7a1c']];
+    this.zones = [[0, slow, paint.stand], [slow, TOP_SPEED * KMH, paint.cut], [TOP_SPEED * KMH, FULL, paint.burn ?? '#ff7a1c']];
     this.kmh = 0;
   }
 
