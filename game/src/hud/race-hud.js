@@ -75,7 +75,7 @@ export class RaceHud {
   #found(gap) {
     const { field } = this.race;
     const cut = gap.samples.filter((p) => field.isCut(p[0], p[1])).length / gap.samples.length;
-    this.say(`You found ${gap.name}`, 2.4, 'find', cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open');
+    this.say('Short cut found!', 2.4, 'find', `${gap.name}: ${cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open'}`);
   }
 
   draw(dt) {

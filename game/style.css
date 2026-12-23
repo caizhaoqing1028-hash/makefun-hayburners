@@ -29,7 +29,7 @@ kbd { font: inherit; font-size: 0.85em; background: var(--cream); color: var(--i
 .call.got { color: var(--hay); }
 .call.tip { font-size: calc(var(--u) * 4.2); }
 .call.ouch { font-size: calc(var(--u) * 4.2); color: #ff8f7a; }
-.call.find { font-size: calc(var(--u) * 4.3); color: #e9b8ff; }
+.call.find { font-size: calc(var(--u) * 5.2); color: #e9b8ff; }
 .call small { display: block; margin-top: 0.25em; font: 600 calc(var(--u) * 2.15) Slab; color: var(--cream); -webkit-text-stroke-width: calc(var(--u) * 0.55); }
 .call.pop { animation: pop 0.28s cubic-bezier(0.2, 1.6, 0.5, 1); }
 @keyframes pop { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }

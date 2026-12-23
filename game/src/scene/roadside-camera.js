@@ -43,14 +43,14 @@ export class RoadsideCamera {
     this.#aim();
   }
 
-  /** Before the lights: drifts across the faces on the grid and rises until all eight boxes show. */
+  /** Before the lights: from the standing growth past the line, a long lens rises over it until all eight karts show. */
   grid(clock) {
-    const t = Math.min(1, Math.max(0, (clock + 3.6) / 2.6));
-    const p = this.track.place(6.4 - t * 1.4, 4.6 - t * 7.4);
-    const q = this.track.place(-9.5 - t * 1.5, 0.4 - t * 0.6);
-    this.camera.position.set(p.x, p.y + 1.55 + t * 1.75, p.z);
-    this.look.set(q.x, q.y + 0.5 - t * 0.35, q.z);
-    this.camera.fov = 38;
+    const t = Math.min(1, Math.max(0, (clock + 3.6) / 2.2));
+    const p = this.track.place(11.5 + t * 3, 8.4 - t * 1.4);
+    const q = this.track.place(-7.4 - t * 1.6, 1.4 - t * 1.2);
+    this.camera.position.set(p.x, p.y + 2.2 + t * 2, p.z);
+    this.look.set(q.x, q.y + 0.9 - t * 0.1, q.z);
+    this.camera.fov = 25 - t * 3.4;
     this.#aim();
   }
 
