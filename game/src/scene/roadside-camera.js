@@ -59,16 +59,17 @@ export class RoadsideCamera {
   }
 
   /** Stands on the road just past the line and watches a kart come through the gantry. True while it does.
-   *  A `rival` beaten by a nose comes home in the same picture. */
+   *  With a `rival` beaten by a nose it looks the winner in the face from his far side: so his fire, the
+   *  chequers and the kart that came second all stand close together in one picture. */
   home(kart, dt, rival = null) {
     if (!this.spot) {
       this.rival = rival;
       const hand = Math.sign((rival ? rival.side : 0) - kart.side) || 1;
-      const p = this.track.place(kart.laps.along + (rival ? 9.6 : 10), kart.side + hand * (rival ? Math.max(2.3, Math.abs(rival.side - kart.side) * 0.7 + 0.4) : 2.8));
-      this.spot = new THREE.Vector3(p.x, p.y + (rival ? 3.1 : 2.4), p.z); // high enough to see the chequers under the wheels
+      const p = this.track.place(kart.laps.along + (rival ? 9.6 : 10), kart.side + hand * (rival ? -0.8 : 2.8));
+      this.spot = new THREE.Vector3(p.x, p.y + (rival ? 3 : 2.4), p.z); // high enough to see the chequers under the wheels
       this.look.copy(this.#winner(kart));
-      this.camera.fov = 49; // close enough for the winner and his fire to fill half the picture
-      this.shifted = { x: this.shift.x + (rival ? 0.035 : 0), y: this.shift.y };
+      this.camera.fov = rival ? 41 : 49;
+      this.shifted = { x: this.shift.x, y: this.shift.y - (rival ? 0.04 : 0) };
       this.age = 0;
       this.far = Infinity;
     }
