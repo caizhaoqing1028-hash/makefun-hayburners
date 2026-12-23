@@ -20,14 +20,15 @@ export async function photoFromAddress({ day, loop, tracks }) {
   const { race, scene } = loop;
   const until = number('at', 5);
   // The player's kart is driven by its own mind while the photo is set up. The last seconds can be played
-  // from written down keys: keys=0.7LD-0.1L-0.6RD holds left and drift, lets go of drift, then drifts right.
-  const keys = [...(ask.get('keys') ?? '').matchAll(/([\d.]+)([LRDBUQ]*)/g)].map(([, seconds, held]) => ({ seconds: Number(seconds), held }));
+  // from written down keys: keys=0.7LD-0.1L-0.6RD holds left and drift, lets go of drift, then drifts right;
+  // keys=0.0333U-1.5S lets the item go and gives the wheel back to the kart's own mind (S).
+  const keys = [...(ask.get('keys') ?? '').matchAll(/([\d.]+)([LRDBUQS]*)/g)].map(([, seconds, held]) => ({ seconds: Number(seconds), held }));
   const played = until - keys.reduce((sum, key) => sum + key.seconds, 0);
   const stick = () => {
-    race.selfDriven = !keys.length || race.clock < played;
     let left = race.clock - played;
-    const { held } = keys.find((key) => (left -= key.seconds) < 0) ?? keys.at(-1) ?? { held: '' };
+    const { held } = keys.find((key) => (left -= key.seconds) < 0) ?? keys.at(-1) ?? { held: 'S' };
     const has = (key) => held.includes(key);
+    race.selfDriven = race.clock < played || has('S');
     return { steer: has('R') - has('L'), gas: has('B') ? 0 : 1, brake: Number(has('B')), drift: has('D'), use: has('U'), back: false, drop: has('Q') };
   };
   const settle = 1.4; // seconds shown tick by tick, so smoke, clippings and the camera are in place

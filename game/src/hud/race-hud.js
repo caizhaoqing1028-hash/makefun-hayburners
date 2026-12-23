@@ -12,6 +12,7 @@ import { hangSigns } from './land-signs.js';
 const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
 const ENDINGS = ['th', 'st', 'nd', 'rd'];
 const RULE = 'What you cut\nstays cut!';
+const placesWon = (from, to) => `Shortcut: ${from}${ordinal(from)} to ${to}${ordinal(to)}!`;
 const HINTS = [-1.05, 6]; // the keys are shown from the moment the camera is behind the kart
 export const ordinal = (n) => ENDINGS[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? 'th';
 export const clockText = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
@@ -101,7 +102,7 @@ export class RaceHud {
     if (event.kind === 'stumble' && event.from === race.hero && event.kart !== race.hero) this.say(`${race.karts[event.kart].driver.name} hit your bale!`, 1.3, 'got');
     if (event.kart !== race.hero) return;
     if (event.kind === 'stumble') this.say(event.from === race.hero ? 'Your own bale!' : `${race.karts[event.from].driver.name}'s bale!`, 1.3, 'ouch');
-    if (event.kind === 'fed') this.say('Burnt a bale!', 1.1, 'got');
+    if (event.kind === 'fed' && !(this.calling > 0 && this.call.classList.contains('law'))) this.say('Burnt a bale!', 1.1, 'got'); // small news waits for the rule
     if (event.kind === 'burn' && event.fire) this.say('Through the fire!', 1.8, 'fire', event.bales === 1 ? 'your bale is lit' : `all ${event.bales} bales lit at once`);
     if (event.kind === 'singe' && !this.singed) {
       this.singed = true;
@@ -166,22 +167,32 @@ export class RaceHud {
     this.way = null;
     const now = kart.laps.place;
     const worth = `${gap.name}${cut ? ' is open: it' : ''} saves ${gap.saves.toFixed(1)} s`;
-    if (now < place) this.say(`Shortcut: ${place}${ordinal(place)} to ${now}${ordinal(now)}!`, 2.4, 'find rule', worth);
+    if (now < place) this.say(placesWon(place, now), 2.4, 'find rule', worth);
     else if (cut) this.say('Shortcut open!', 2.4, 'find rule', worth);
+    this.wayFrom = now < place ? place : 0;
+  }
+
+  /** The field sorts itself out in the moment after a shortcut, and the headline counts along with it. */
+  #countAlong(kart) {
+    if (!this.wayFrom || !this.call.matches('.find.rule')) return;
+    const news = placesWon(this.wayFrom, kart.laps.place);
+    if (kart.laps.place < this.wayFrom && this.call.firstChild.data !== news) this.call.firstChild.data = news;
   }
 
   /** The one rule of the game. Said on the first lap while you cut a line of your own, three times at the most;
-   *  and on the last lap, twice at the most, when you are back on a lane that you cut yourself. */
+   *  and on the last lap, twice at the most, with cut ground under you or right beside: best of all your own. */
   #ownLine(kart, dt) {
     if (this.alone) return;
     const { race } = this;
     const { done, along } = kart.laps;
     const last = done === race.lapsToRun - 1;
     this.mine ??= new Map(); // every metre of road you have cut, and on which lap
-    const here = `${Math.round(kart.x)} ${Math.round(kart.z)}`;
-    const since = this.mine.get(here);
-    if (kart.mowing > 0.3 && kart.gap < 0 && !last) this.mine.set(here, done + 1);
-    const now = last ? since && race.field.isCut(kart.x, kart.z) : done === 0 && kart.drift && kart.mowing > 0.3;
+    const spot = (side) => [kart.x - Math.cos(kart.heading) * side, kart.z + Math.sin(kart.heading) * side];
+    const metre = ([x, z]) => `${Math.round(x)} ${Math.round(z)}`;
+    if (kart.mowing > 0.3 && kart.gap < 0 && !last) this.mine.set(metre(spot(0)), done + 1);
+    const cut = last ? [0, 1, -1, 2, -2, 3, -3].map(spot).filter((at) => race.field.isCut(...at)) : [];
+    const lane = cut.map((at) => this.mine.get(metre(at))).find((lap) => lap);
+    const now = last ? cut.length : done === 0 && kart.drift && kart.mowing > 0.3;
     this.earned = now ? (this.earned ?? 0) + dt : Math.max(0, (this.earned ?? 0) - dt);
     const turns = last ? 1 + (along > race.track.length * 0.6) : 3;
     this.told = this.told?.lap === done ? this.told : { lap: done, times: 0, at: -9 };
@@ -189,7 +200,7 @@ export class RaceHud {
     this.told.times += 1;
     this.told.at = race.clock;
     const water = race.track.plan.helper.kind === 'sprinklers';
-    this.say(RULE, 2.4, 'law', last ? `your lane from lap ${since}: +${GAIN} km/h` : water ? 'until water brings it back' : `next lap this lane is ${GAIN} km/h faster`);
+    this.say(RULE, 3, 'law', lane ? `your lane from lap ${lane}: +${GAIN} km/h` : last ? `every cut lane is ${GAIN} km/h faster` : water ? 'until water brings it back' : `next lap this lane is ${GAIN} km/h faster`);
   }
 
   /** When the moor's fire first stands across the road ahead, and when it waits before the line on the last lap: what it is good for. */
@@ -253,6 +264,7 @@ export class RaceHud {
     const choosing = done === 0 ? race.clock > 4 : done === race.lapsToRun - 1 && along > race.track.length * 0.6;
     if (this.scene) this.tags?.draw(this.scene.camera, dt, choosing && !this.call.matches('.rule, .law'));
     this.#set('waiting', race.clock < 0, (on) => this.root.classList.toggle('waiting', on));
+    this.#countAlong(kart);
     if (this.calling > 0) {
       this.calling -= dt;
       if (this.calling <= 0) this.call.className = 'call';

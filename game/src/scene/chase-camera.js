@@ -9,7 +9,7 @@ const STANDS = {
   low: { back: 4.3, high: 2.15, look: 4.2, up: 1.05, turn: 0 },
   high: { back: 7.4, high: 4.7, look: 4.8, up: 0.4, turn: 0 },
   ring: { back: 4.6, high: 5.4, look: 0.4, up: 0.2, turn: 0 }, // over the crop circle of a hit
-  behind: { back: 4.4, high: 2.6, look: -9, up: 0.3, turn: Math.PI - 0.2 },
+  behind: { back: 4.7, high: 3.4, look: -10, up: -0.25, turn: Math.PI - 0.2 },
 };
 
 export class ChaseCamera {
@@ -56,10 +56,10 @@ export class ChaseCamera {
     this.sway = ease(this.sway, kart.lean * -1.25, 4, dt);
     const fire = kart.rack.burning > 0 ? 1 : 0;
     for (const part of Object.keys(this.at)) this.at[part] = ease(this.at[part], stand[part], kart.looping ? 7 : 5, dt);
-    this.burst = ease(this.burst, kart.speed * 0.012 + fire * 0.35, fire ? 7 : 3, dt);
+    this.burst = ease(this.burst, kart.speed * 0.012, fire ? 7 : 3, dt);
     const back = this.at.back + this.burst;
     this.y = ease(this.y, kart.y, kart.air ? 9 : 14, dt);
-    this.camera.fov = ease(this.camera.fov, 58 + kart.speed * 0.25 + fire * 7, 5, dt);
+    this.camera.fov = ease(this.camera.fov, 58 + kart.speed * 0.25 + fire * 3.5, 5, dt);
     this.shake = Math.max(0, this.shake - dt * 2.6);
     const fx = Math.sin(this.heading);
     const fz = Math.cos(this.heading);

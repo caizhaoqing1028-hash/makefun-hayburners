@@ -6,7 +6,7 @@
 [![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
-![First lap on Harvest Mile: Gourdon and Potts lead on one lane, Pail mows another, and Burl, two tenths behind, slides through the standing wheat between them and cuts a line of his own towards three hoops](screenshots/1-cover.jpg)
+![First lap on Harvest Mile: Cobb leads down a lane of his own. Burl, two tenths behind with hay burning out of both pipes, slides off into the standing wheat and cuts the next one, towards three hoops](screenshots/1-cover.jpg)
 
 Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a mowing
 reel on the nose, and whoever drives somewhere first cuts the road open for everybody else.
@@ -67,12 +67,14 @@ straight. So the race is decided by who still has hay to burn when they get ther
 
 Each field makes its signs of what grows or lies there: daisied pickets, feed sacks with wheat, paper
 lanterns, slate with embers in the cracks. They always hang in the same places and read the same way:
-who is where and how many seconds back, what everybody holds, how fast the ground under you is, how
-much hay is left to burn, and which gaps nobody has opened yet.
+who is where and how many seconds back, what everybody holds, how fast you are, how much hay is left
+to burn, and which gaps you have not found yet.
 
 The choice itself is written on the road: on the first lap, and again on the way home, one board hangs
 over the cut lane (**+16 km/h**) and one over the growth that still stands (**+ hay**). In a drift the
-bales that would burn light up one by one, so you see what letting go is worth.
+bales that would burn light up one by one, so you see what letting go is worth. Nothing in the game
+points at a shortcut before you have found it; once you are through, the headline counts the places it
+won you and the seconds it saves, and those seconds are measured (`tests/gaps.test.js`).
 
 Race one field, all four for the cup, or take a **time trial**: nobody else on the road, so every lane
 is your own, and the ghost of your best race drives beside you.

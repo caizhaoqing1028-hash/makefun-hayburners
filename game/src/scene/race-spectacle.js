@@ -55,7 +55,7 @@ export class RaceSpectacle {
     // Clippings part to both sides of the reel like a bow wave; far karts get by with a few.
     const me = this.race.karts[watched];
     const near = Math.max(0.15, 1 - Math.hypot(kart.x - me.x, kart.z - me.z) / 60);
-    const count = (kart.spin.busy ? 0.35 : 1) * kart.mowing * dt * near * (kart.wideDeck > 0 ? 1350 : kart === me ? 1080 : 560);
+    const count = (kart.spin.busy ? 0.35 : 1) * kart.mowing * dt * near * (kart.wideDeck > 0 ? 1350 : kart === me ? 760 : 560);
     for (let n = Math.floor(count + Math.random()); n > 0; n--) {
       const side = (Math.random() * 2 - 1) * wide;
       const out = Math.sign(side) * (1.8 + Math.random() * (kart === me ? 7 : 4.2));
@@ -66,7 +66,7 @@ export class RaceSpectacle {
         y: kart.y + 0.35 + Math.random() * 0.3,
         z: kart.z + fz * 1.05 + fx * side,
         vx: Math.sin(kart.heading) * kart.speed * (0.5 + up * 0.3) - fz * out,
-        vy: 1.6 + up * 4.2,
+        vy: 1.4 + up * (kart === me ? 2.7 : 4.2), // low round your own kart, so that it stays clear to see
         vz: Math.cos(kart.heading) * kart.speed * (0.5 + up * 0.3) + fx * out,
         colour: pick(colours),
         size: straw ? 0.18 + Math.random() * 0.26 : 0.09 + Math.random() * Math.random() * 0.24,
@@ -106,7 +106,7 @@ export class RaceSpectacle {
       const out = kart.spin.way > 0 ? -1 : 1;
       if (Math.random() < dt * 60) this.fly.flake({ x: kart.x + fx, y: kart.y + 0.3 + Math.random() * 0.5, z: kart.z + fz, vx: -fz * out * (3 + Math.random() * 6) + fx * 3, vy: 3.5 + Math.random() * 4.5, vz: fx * out * (3 + Math.random() * 6) + fz * 3, colour: pick([this.look.hay, this.look.growth.dry, this.look.growth.tip, '#fff0b8']), size: 0.14 + Math.random() * 0.2, life: 0.8 + Math.random() * 0.7, drag: 1.4 });
     }
-    if (spinning && Math.random() < dt * 60) this.fly.puff({ x: kart.x, y: kart.y + 0.3, z: kart.z, vx: (Math.random() - 0.5) * 5, vy: 1.5, vz: (Math.random() - 0.5) * 5, colour: this.look.dust, a: 0.34, size: 0.8, grow: 2.6, life: 0.8, fall: -0.4 });
+    if (spinning && Math.random() < dt * 16) this.fly.puff({ x: kart.x, y: kart.y + 0.3, z: kart.z, vx: (Math.random() - 0.5) * 5, vy: 1.5, vz: (Math.random() - 0.5) * 5, colour: this.look.dust, a: 0.34, size: 0.8, grow: 2.6, life: 0.8, fall: -0.4 });
   }
 
   /** On the grid: the bale smokes out of both chimneys, thicker the longer it is stoked. */

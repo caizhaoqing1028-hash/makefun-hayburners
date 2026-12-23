@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.min.js';
 import { RACK_SIZE } from '../growth/hay-rack.js';
 
-const STRAWS = 220; // for each kart
+const STRAWS = 110; // for each kart
 
 export class HayStream {
   constructor(models, look) {
@@ -49,12 +49,12 @@ export class HayStream {
           at += 0.09 * sin(vec3(1.0, 1.7, 2.3) * (seat.w * 90.0 + clock * 4.0));
           float a = luck * 6.28 + way * 11.0;
           float b = seat.y * 6.28 + way * 7.0;
-          vec3 blade = position * vec3(0.2 + 0.2 * luck, 1.0, 0.075) * smoothstep(0.0, 0.08, way) * smoothstep(1.0, 0.9, way);
+          vec3 blade = position * vec3(0.15 + 0.15 * luck, 1.0, 0.075) * smoothstep(0.0, 0.08, way) * smoothstep(1.0, 0.9, way);
           blade.xy = mat2(cos(a), sin(a), -sin(a), cos(a)) * blade.xy;
           blade.xz = mat2(cos(b), sin(b), -sin(b), cos(b)) * blade.xz;
           vec3 transformed = (karts[whose] * vec4(at + blade, 1.0)).xyz;
           if (seat.w > flow[whose]) transformed.y = -99.0;
-          vStraw = mix(fresh, hay, smoothstep(0.05, 0.45, way)) * (0.95 + 0.45 * luck);`)
+          vStraw = mix(fresh, hay, smoothstep(0.05, 0.45, way)) * (0.78 + 0.32 * luck);`)
         .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(transformed, 1.0);\ngl_Position = projectionMatrix * mvPosition;')
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);')
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
