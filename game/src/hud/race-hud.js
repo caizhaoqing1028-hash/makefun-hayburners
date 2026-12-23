@@ -99,6 +99,18 @@ export class RaceHud {
     this.say('Shortcut found!', 2.4, 'find', `${gap.name}: ${news}`);
   }
 
+  /** Once a race, when you have left the lane for a second and cut beside it: what that is worth. */
+  #ownLine(kart, dt) {
+    if (this.lined || this.alone) return;
+    const { field, track } = this.race;
+    const [across, along] = [Math.cos(kart.heading), Math.sin(kart.heading)];
+    const laneBeside = [-4, -3, 3, 4].some((m) => field.isCut(kart.x - across * m, kart.z + along * m));
+    this.cutting = kart.drift && kart.mowing > 0.3 && laneBeside ? (this.cutting ?? 0) + dt : 0;
+    if (this.cutting < 1 || this.calling > 0) return;
+    this.lined = true;
+    this.say('Your own line!', 2.4, 'got rule', track.plan.helper.kind === 'sprinklers' ? 'it stays cut until water brings it back' : 'what you cut stays cut');
+  }
+
   draw(dt) {
     const { race } = this;
     const kart = race.karts[race.hero];
@@ -129,6 +141,7 @@ export class RaceHud {
     const way = race.track.place(kart.laps.along).heading - kart.heading;
     this.backwards = Math.cos(way) < -0.35 && kart.speed > 3 && !kart.spin.busy ? (this.backwards ?? 0) + dt : 0;
     if (this.backwards > 1 && this.calling <= 0) this.say('Turn round', 0.8);
+    this.#ownLine(kart, dt);
     this.map.draw(dt);
     if (this.calling > 0) {
       this.calling -= dt;

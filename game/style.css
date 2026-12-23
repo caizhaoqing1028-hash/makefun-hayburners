@@ -33,6 +33,7 @@ kbd { font: inherit; font-size: 0.85em; background: var(--cream); color: var(--i
 .call.fire { font-size: calc(var(--u) * 5.2); color: #ffb03a; }
 .call.find { font-size: calc(var(--u) * 5.2); color: #e9b8ff; }
 .call small { display: block; margin-top: 0.25em; font: 600 calc(var(--u) * 2.15) Slab; color: var(--cream); -webkit-text-stroke-width: calc(var(--u) * 0.55); }
+.call.rule small { margin-top: 0.16em; font-size: calc(var(--u) * 2.9); }
 .call.pop { animation: pop 0.28s cubic-bezier(0.2, 1.6, 0.5, 1); }
 @keyframes pop { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }
 .keys { position: absolute; left: 48%; bottom: calc(var(--u) * 1.6); transform: translateX(-50%); display: grid; grid-template-columns: auto auto auto; gap: calc(var(--u) * 0.6) calc(var(--u) * 2); white-space: nowrap; color: var(--cream); background: rgba(43, 29, 16, 0.78); padding: 0.7em 1.4em; border-radius: 1.2em; font-size: calc(var(--u) * 1.45); opacity: 0; transition: opacity 0.6s; }
