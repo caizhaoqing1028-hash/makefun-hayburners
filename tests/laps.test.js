@@ -1,0 +1,60 @@
+// Laps and places: only road that was driven counts.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startLaps, countLaps, placeKarts } from '../game/src/race/lap-counter.js';
+import { TRACKS } from './tracks.js';
+
+const kartAt = (track, along, id = 0) => {
+  const kart = { id, events: [], laps: { done: 0, along: 0, total: 0, times: [], started: 0, place: id + 1, finished: 0, best: 0 } };
+  Object.assign(kart, track.place(along));
+  startLaps(kart, track);
+  return kart;
+};
+
+/** Moves a kart along the road in short hops, as if driven. */
+function go(kart, track, from, to, clock = 0) {
+  const step = from < to ? 4 : -4;
+  for (let s = from; step > 0 ? s <= to : s >= to; s += step) {
+    clock += 0.15;
+    Object.assign(kart, track.place(s));
+    countLaps(kart, track, clock, 3);
+  }
+  return clock;
+}
+
+for (const track of TRACKS) {
+  const long = track.length;
+  test(`${track.plan.name}: three times round is three laps and a finish`, () => {
+    const kart = kartAt(track, long - 20);
+    go(kart, track, -20, long * 3 + 10);
+    assert.equal(kart.laps.times.length, 3);
+    assert.ok(kart.laps.finished > 0);
+    assert.equal(kart.events.filter((event) => event.kind === 'finish').length, 1);
+  });
+
+  test(`${track.plan.name}: rocking over the line or driving backwards earns nothing`, () => {
+    const kart = kartAt(track, long - 20);
+    let clock = go(kart, track, -20, 12);
+    for (let i = 0; i < 4; i++) {
+      clock = go(kart, track, 12, -16, clock);
+      clock = go(kart, track, -16, 12, clock);
+    }
+    assert.equal(kart.laps.done, 0);
+    clock = go(kart, track, 12, -long - 30, clock);
+    assert.equal(kart.laps.done, 0);
+    clock = go(kart, track, -long - 30, long - 10, clock);
+    assert.equal(kart.laps.done, 0, 'the lap taken back has to be driven again');
+    go(kart, track, long - 10, long + 10, clock);
+    assert.equal(kart.laps.done, 1);
+  });
+}
+
+test('first over the line stays first, whatever happens behind', () => {
+  const track = TRACKS[0];
+  const [a, b, c] = [0, 1, 2].map((id) => kartAt(track, 40 + id * 10, id));
+  a.laps.finished = 90;
+  c.laps.finished = 91;
+  assert.deepEqual(placeKarts([a, b, c]).map((kart) => kart.id), [0, 2, 1]);
+  b.laps.total = 99999;
+  assert.deepEqual(placeKarts([a, b, c]).map((kart) => kart.id), [0, 2, 1]);
+});

@@ -1,0 +1,111 @@
+# Hayburners — design
+
+**Mow your own racing line. Burn the hay.**
+
+Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a
+spinning reel on the nose, and whoever drives there first cuts the road open for everyone.
+
+## The one rule
+
+> **What you cut stays cut.** Uncut growth is slow but fills your hay rack. Cut ground is fast but gives nothing.
+
+Everything else hangs off that rule:
+
+| Part of the race | What the rule does to it |
+|---|---|
+| Racing line | The good line does not exist on lap 1. The field mows it. On lap 2 you may ride it (fast, no hay) or mow beside it (slower, hay). |
+| Drift | A sideways kart mows a wider swath, so a drift through fresh growth is the quickest way to load hay. Letting go burns bales as boost. No hay, no boost. |
+| Leading | The leader opens the road, so the leader pays the drag. The chasers ride the lane. That is the catch-up, and it is honest: no hidden speed for anybody. |
+| Items | They act on the growth: a roller follows the cut lane, bees lose you in tall growth, a rain cloud regrows the lane, a wide deck opens a road. |
+| Shortcuts | They are overgrown gaps, and only there do violet flowers grow. The first kart through loses time; after that the gap is open to all, on this lap and every later one. Every gap passes one row of hoops by and has a wide deck hanging inside, so the short way also chooses your item for you. |
+
+## Five directions, one kept
+
+1. **Mown road (kept).** Karts cut the road they race on. Cover: a drifting kart peels a bright
+   stripe out of deep grass while rivals run in the stripes behind it. Greens, straw gold, enamel karts.
+2. **Travelling shade.** Solar karts, the sun moves each lap, light is speed. Dropped: on a still
+   picture shade reads as weather, not as a rule.
+3. **Breaking ice.** Every pass cracks a plate, the third pass sinks it. Dropped: the road gets
+   worse all race, so the last lap is about surviving instead of flying; crumbling floors are familiar.
+4. **Post and rope.** Karts hook posts to swing round bends. Strong single picture, but the laps
+   are all alike once you know the posts, and nothing ties it to shortcuts.
+5. **Tide road.** The sea drops each lap and bares new sand. Dropped: the clock changes the track,
+   not the drivers.
+
+Why 1: take every word off the cover and it still says "they are mowing the track". Every lap
+differs because eight drivers changed it. And it is the one I want another lap of: lap 3 on a lane
+you cut yourself is the reward.
+
+## Feel targets
+
+- Throttle to 95 % of top speed in about 3 s; a lap is about 33 to 50 s; a race is 3 laps.
+- Mown ground 1.00 of top speed, growth on the road 0.84, wild growth in a gap 0.44.
+- Drift: hop on press, body angle held by the stick, three charge steps that show in the colour of
+  the sparks at the rear wheels, release burns up to that many bales.
+- A hit is one small loop, once, back to where it began, and then a short shield.
+
+## Drivers
+
+Scarecrows whose heads are things found in a shed. Each has a coachwork to match, so a kart is known
+by its outline before its colour:
+
+| Driver | Head | Kart |
+|---|---|---|
+| Burl, red | sack and straw hat | old tractor |
+| Potts, blue | flowerpot | window box |
+| Gourdon, purple | pumpkin | pumpkin patch |
+| Pail, white | bucket | milk churns |
+| Nip, pink | turnip | a turnip with its leaves on |
+| Skep, yellow | beehive | hives and honey |
+| Rosie, teal | watering can | watering can with a spout |
+| Cobb, orange | corn cob | husks |
+
+## What you find in the hoops
+
+Every pickup shows the thing itself, never a mystery box.
+
+| Item | Sign before it lands | Answer |
+|---|---|---|
+| Roller: a big round bale that rolls down the mown lane | rumble, its size, it keeps to the lane | steer into standing growth |
+| Bramble seed: a thicket jumps up across the lane | a ring on the ground for a second | go round |
+| Bees: chase the kart ahead | hum, then they hang round the kart | mow something fresh for a second and a half |
+| Rain cloud: hangs over the leader and grows the lane back | the cloud itself, seen from everywhere | leave the lane it waters |
+| Wide deck: three widths of reel, no drag | the arms fold out | it opens a road for everyone behind |
+
+Nobody is dealt better things for being behind: a hoop shows what it holds and anybody may take it.
+What helps the chasers is what the things do. Rain falls on the leader, bees fly to the kart ahead,
+a roller runs down the lane in front. Each one is a chance and not a win, because leaving the lane
+answers most of them.
+
+## Tracks: each has one thing that changes the growth by itself
+
+1. **Long Meadow**, late sun: a flock of sheep crosses and grazes. Gaps: Rabbit Run, Old Gate.
+2. **Harvest Mile**, noon in the wheat: a combine rolls round the lap and leaves a road as wide as
+   its header. Gaps: Miller's Cut, Goldfinch Row.
+3. **Lantern Fen**, blue hour: sprinklers swing over the road and grow the lane back. Gaps: The Eel
+   Path, Heron Steps.
+
+Measured by `tests/gaps.test.js`, in seconds against the same stretch of road already mown:
+
+| Gap | First one through | Once open |
+|---|---|---|
+| Rabbit Run | +0.8 | -1.6 |
+| Old Gate | +1.0 | -1.4 |
+| Miller's Cut | +1.3 | -1.0 |
+| Goldfinch Row | +0.4 | -1.0 |
+| The Eel Path | +0.6 | -1.3 |
+| Heron Steps | +0.8 | -0.8 |
+
+## Where each criterion is proved
+
+| Named in the criteria | Where to see it |
+|---|---|
+| track, items, lap counter | picture 1: road, kerbs, two hoops with the rain cloud in them, LAP 1/3 |
+| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the lights at 3 |
+| a finish you can cross first | picture 4: Burl first through the gantry, 0.18 s ahead |
+| lines worth learning, comebacks | picture 1: the lanes mown so far; picture 4: from 8th on the grid to 1st |
+| short cuts you find by trying | picture 1: into Miller's Cut, from the pack to 1st; the map draws only gaps already mown |
+| drift, boost | pictures 3 and 4: tyre marks, sparks, flames |
+| hits spin exactly once | picture 3: one crop circle, and who did it |
+| clear edges, karts by colour, items read before they hit | all four |
+| source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |

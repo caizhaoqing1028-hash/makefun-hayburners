@@ -1,0 +1,105 @@
+// Lap, place, the item in hand and the map: nothing else stays on screen while driving.
+import { MownMap } from './mown-map.js';
+import { drawItemIcon } from './item-icons.js';
+
+const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
+const ENDINGS = ['th', 'st', 'nd', 'rd'];
+const HINTS = [-1.05, 6]; // the keys are shown from the moment the camera is behind the kart
+export const ordinal = (n) => ENDINGS[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? 'th';
+export const clockText = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+
+export class RaceHud {
+  constructor(root, race) {
+    this.race = race;
+    this.root = root;
+    root.innerHTML = `
+      <div class="lap"><small>LAP</small><b></b><i></i></div>
+      <canvas class="map" width="440" height="440"></canvas>
+      <div class="place"><b></b><i></i></div>
+      <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
+      <div class="call"></div>
+      <div class="keys"></div>`;
+    this.lap = root.querySelector('.lap b');
+    this.laps = root.querySelector('.lap i');
+    this.place = root.querySelector('.place');
+    this.placeNumber = this.place.querySelector('b');
+    this.placeEnding = this.place.querySelector('i');
+    this.hand = root.querySelector('.hand');
+    this.icon = this.hand.querySelector('canvas');
+    this.call = root.querySelector('.call');
+    this.keys = root.querySelector('.keys');
+    this.map = new MownMap(root.querySelector('.map'), race);
+    this.shown = {};
+    this.calling = 0;
+    this.keys.innerHTML = '<span><kbd>W</kbd> or <kbd>↑</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> steer</span><span>let go: burn hay for a boost, <kbd>E</kbd> uses an item</span>';
+  }
+
+  #set(key, value, apply) {
+    if (this.shown[key] === value) return;
+    this.shown[key] = value;
+    apply(value);
+  }
+
+  say(text, seconds = 1.6, tone = '') {
+    this.call.textContent = text;
+    this.call.className = `call show ${tone}`;
+    void this.call.offsetWidth;
+    this.call.classList.add('pop');
+    this.calling = seconds;
+  }
+
+  hear(event) {
+    const { race } = this;
+    if (event.kind === 'struck' && event.from === race.hero && event.kart !== race.hero) this.say(`Got ${race.karts[event.kart].driver.name}!`, 1.3, 'got');
+    if (event.kart !== race.hero) return;
+    if (event.kind === 'struck') {
+      const thrower = race.karts[event.from];
+      this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.5, 'ouch');
+    }
+    if (event.kind === 'cough' && !this.told) {
+      this.told = true;
+      this.say('No hay left: mow some', 2, 'tip');
+    }
+    if (event.kind === 'lap') this.say(event.lap === race.lapsToRun ? 'Last lap' : `Lap ${event.lap}`);
+    if (event.kind === 'found') this.say(`You found ${race.track.gaps[event.gap].name}`, 2.4, 'find');
+  }
+
+  draw(dt) {
+    const { race } = this;
+    const kart = race.karts[race.hero];
+    if (race.clock < 0) {
+      const n = Math.ceil(-race.clock);
+      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count'));
+    } else if (race.clock < 1) this.#set('count', 0, () => this.say('Mow!', 1, 'count'));
+    this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1], (on) => this.keys.classList.toggle('show', on));
+    this.#set('lap', Math.min(kart.laps.done + 1, race.lapsToRun), (v) => {
+      this.lap.textContent = v;
+      this.laps.textContent = `/${race.lapsToRun}`;
+    });
+    this.#set('place', kart.laps.place, (v) => {
+      this.placeNumber.textContent = v;
+      this.placeEnding.textContent = ordinal(v);
+      this.place.classList.remove('bump');
+      void this.place.offsetWidth;
+      this.place.classList.add('bump');
+      this.place.classList.toggle('first', v === 1);
+    });
+    this.#set('item', kart.item, (v) => {
+      this.hand.classList.toggle('full', v !== null);
+      drawItemIcon(this.icon, v);
+    });
+    // Facing back along the road for more than a moment.
+    const way = race.track.place(kart.laps.along).heading - kart.heading;
+    this.backwards = Math.cos(way) < -0.35 && kart.speed > 3 && !kart.spin.busy ? (this.backwards ?? 0) + dt : 0;
+    if (this.backwards > 1 && this.calling <= 0) this.say('Turn round', 0.8);
+    this.map.draw(dt);
+    if (this.calling > 0) {
+      this.calling -= dt;
+      if (this.calling <= 0) this.call.className = 'call';
+    }
+  }
+
+  close() {
+    this.root.innerHTML = '';
+  }
+}

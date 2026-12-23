@@ -1,0 +1,87 @@
+// After the line: place, time, laps, places won back, short cuts found, and what everyone else did.
+import { clockText, ordinal } from '../hud/race-hud.js';
+import { drawHead } from './head-badges.js';
+import { POINTS } from '../race/three-field-cup.js';
+
+/** "Miller's Cut, 1 still hidden": what this driver has found on this track, in this race or before. */
+/** Names the short cuts already found and gives the clue to the rest: only gaps grow violet flowers. */
+function waysFound(gaps, found) {
+  const names = gaps.filter((_, i) => found[i]).map((gap) => `<b>${gap.name}</b>`);
+  const left = gaps.length - names.length;
+  if (!names.length) return 'none yet, look by the violet flowers';
+  return names.join(' and ') + (left ? `, ${left} more by violet flowers` : '');
+}
+
+export class FinishBoard {
+  constructor(root) {
+    this.root = root;
+  }
+
+  /** `cup` is the running cup, or null for a single race. */
+  open(race, { news, found, cup, onAgain, onNext, onLeave }) {
+    this.race = race;
+    this.cup = cup;
+    const me = race.karts[race.hero];
+    const { place, finished, times, best } = me.laps;
+    const from = race.hero + 1;
+    const won = place === 1;
+    this.root.innerHTML = `
+      <section class="board ${won ? 'won' : ''}">
+        <div class="headline"><b>${place}<i>${ordinal(place)}</i></b><span>${won ? 'First over the line' : place <= 3 ? 'On the hay' : 'Home in one piece'}</span></div>
+        <dl>
+          <div><dt>Race</dt><dd>${clockText(finished)}${news.race ? '<em>best yet</em>' : ''}</dd></div>
+          <div><dt>Best lap</dt><dd>${clockText(best)}${news.lap ? '<em>best yet</em>' : ''}</dd></div>
+          <div><dt>From the grid</dt><dd>${from}<sup>${ordinal(from)}</sup> to ${place}<sup>${ordinal(place)}</sup></dd></div>
+        </dl>
+        <ul class="laps">${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">Lap ${i + 1}<b>${clockText(t)}</b></li>`).join('')}</ul>
+        <p class="ways">Short cuts found: ${waysFound(race.track.gaps, found)}</p>
+        <ol class="table"></ol>
+        <div class="go">${cup ? `<button class="next">${cup.last ? 'See the cup' : 'Next field'}</button>` : '<button class="again">Race again</button>'}<button class="leave">Leave</button></div>
+      </section>`;
+    this.root.onclick = (e) => {
+      const button = e.target.closest('button');
+      if (button?.classList.contains('again')) onAgain();
+      if (button?.classList.contains('next')) onNext();
+      if (button?.classList.contains('leave')) onLeave();
+    };
+    this.enter = cup ? onNext : onAgain;
+    this.wait = 0;
+    this.update(1);
+  }
+
+  /** The rest of the field is still coming home; keep the table current. */
+  update(dt) {
+    this.wait -= dt;
+    if (!this.race || this.wait > 0) return;
+    this.wait = 0.4;
+    const { race, cup } = this;
+    const table = this.root.querySelector('.table');
+    if (!table) return;
+    table.innerHTML = race.order.map((kart, i) => `<li class="${kart.id === race.hero ? 'me' : ''}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${kart.driver.name}</span><b>${kart.laps.finished ? clockText(kart.laps.finished) : 'still out'}</b>${cup ? `<em>+${POINTS[i]}</em>` : ''}</li>`).join('');
+    table.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, race.order[i].driver));
+  }
+
+  /** The end of a cup: the points, and who stands on the hay. */
+  crown(cup, drivers, heroId, onLeave) {
+    this.race = null;
+    const table = cup.table();
+    const place = table.findIndex((row) => row.id === heroId) + 1;
+    this.root.innerHTML = `
+      <section class="board cup ${place === 1 ? 'won' : ''}">
+        <div class="headline"><b>${place}<i>${ordinal(place)}</i></b><span>${place === 1 ? 'The Three Field Cup is yours' : 'in the Three Field Cup'}</span></div>
+        <ol class="table">${table.map((row, i) => `<li class="${row.id === heroId ? 'me' : ''}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${drivers.find((d) => d.id === row.id).name}</span><b>${row.points}</b></li>`).join('')}</ol>
+        <div class="go"><button class="leave">Leave</button></div>
+      </section>`;
+    this.root.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, drivers.find((d) => d.id === table[i].id)));
+    this.root.onclick = (e) => {
+      if (e.target.closest('button')) onLeave();
+    };
+    this.enter = onLeave;
+  }
+
+  close() {
+    this.race = null;
+    this.root.onclick = null;
+    this.root.innerHTML = '';
+  }
+}
