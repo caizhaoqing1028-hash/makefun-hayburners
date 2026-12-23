@@ -11,7 +11,8 @@ const angle = (kmh) => LOW + (HIGH - LOW) * Math.min(1, Math.max(0, kmh / FULL))
 export class SpeedDial {
   /** `paint` holds the map's colours for growth that stands and growth that is cut. */
   constructor(root, paint) {
-    this.g = root.querySelector('canvas').getContext('2d');
+    this.root = root;
+    this.g = root.querySelector('.scale').getContext('2d');
     this.number = root.querySelector('b');
     this.why = root.querySelector('span');
     const slow = TOP_SPEED * speedThrough(ROAD_GROWTH) * KMH;
@@ -25,7 +26,10 @@ export class SpeedDial {
     if (now !== this.shown) this.#needle(now);
     this.shown = now;
     const why = this.#reason(kart);
-    if (why !== this.told) this.why.textContent = why;
+    if (why !== this.told) {
+      this.why.textContent = why;
+      this.root.classList.toggle('hot', kart.rack.burning > 0);
+    }
     this.told = why;
   }
 

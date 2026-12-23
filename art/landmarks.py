@@ -536,10 +536,45 @@ def harvestcock():
     return join(p, "harvestcock")
 
 
-made = [bigbarn(), elevator(), watertower(), balepile(), squarestack(), sunflower(), lavender(), cattails(), patchpumpkin(), *watermill(), stilthouse(), willow(), rowboat(), grandstand(), tractor(), duck(), scarepost(), harvestcock()]
-REACH = {"harvestcock": 1.8, "bigbarn": 2.6, "elevator": 2.0, "watertower": 1.0, "watermill": 1.6, "stilthouse": 1.2, "willow": 1.4, "grandstand": 1.2, "tractor": 0.5, "watermill_wheel": 0.5, "balepile": 0.7, "squarestack": 0.6}
+def strawheron():
+    """The straw heron of the fen. He stands in the water at dusk and carries the first lamp."""
+    r = random.Random(23)
+    p = []
+    for s, knee in ((-1, -0.25), (1, 0.55)):
+        p.append(tube([(s * 0.75, 0.5, -0.6), (s * 0.72, 0.4 + knee, 3.6), (s * 0.6, 0.7, 7.0)], 0.2, "hazard", 9, radii=[0.17, 0.24, 0.34], sub=5))
+        p.append(ball(0.34, (s * 0.72, 0.42 + knee, 3.6), "hazard", sub=2))
+    p.append(ball(1, (0, 0.9, 8.2), "thatch", (1.75, 3.5, 1.85), 4, rot=(0.3, 0, 0), wobble=0.03, seed=2))
+    p.append(tube([(0, -1.0, 8.6), (0, -3.1, 10.3), (0, -2.9, 12.4), (0, -1.9, 14.0), (0, -2.5, 15.5)], 0.8, "thatch", 14, radii=[1.65, 1.0, 0.74, 0.64, 0.66], sub=6))
+    p.append(ball(1, (0, -2.9, 15.8), "thatch", (0.72, 1.25, 0.74), 3, seed=4))
+    for y, z, wide, lean in ((-3.1, 10.6, 1.0, 1.2), (-2.65, 12.9, 0.78, 0.3)):
+        p.append(tube([(wide * math.cos(a), y + wide * math.sin(a) * math.sin(lean), z + wide * math.sin(a) * math.cos(lean) * 0.4) for a in (2 * pi * k / 12 for k in range(12))], 0.1, "denim", 7, closed=True, sub=3))
+    p.append(lathe([(0.34, 0), (0.26, 1.2), (0.0, 4.0)], (0, -3.95, 15.75), "hazard", 10, rot=(pi / 2 + 0.05, 0, 0)))
+    for s in (-1, 1):
+        p.append(ball(0.21, (s * 0.6, -3.3, 16.0), "windowlit", (0.6, 1, 1), 2))
+        for row, colour in enumerate(("slate", "denim", "cream")):
+            for k in range(5 - row):
+                p.append(box((0.16, 1.15, 2.2), (s * (1.66 + 0.1 * row - 0.05 * k), -0.6 + k * 0.95 + row * 0.5, 8.9 - row * 0.85 - k * 0.2), colour, 0.08, 1, rot=(0.95, s * 0.12, 0), taper=(1, 0.75)))
+        p.append(feather((s * 0.12, -2.2, 16.2), (s * 0.1, 1.0, 0.12), 3.6, 0.2, "slate", 0.3, 3))
+    for k in range(5):
+        p.append(feather(((k - 2) * 0.35, 3.6, 7.6), ((k - 2) * 0.16, 1.0, -0.42), 3.4 - 0.4 * abs(k - 2), 0.55, "slate" if k % 2 else "denim", 0.2, k))
+    for k in range(16):
+        a = (k / 15 - 0.5) * 2.6
+        p.append(straw((1.1 * math.sin(a), -2.3 - 0.5 * math.cos(a), 9.6 - 0.02 * k), (0.4 * math.sin(a), -0.35, -1), 8, 2.1, 0.22, seed=400 + k, thick=0.06))
+    # the lamp hangs from his bill
+    p.append(tube([(0, -7.3, 15.6), (0, -7.35, 14.7), (0, -7.3, 13.9)], 0.05, "twine", 6, sub=3))
+    p.append(lathe([(0, 1.35), (0.5, 1.3), (1.05, 0.75), (1.25, 0), (1.05, -0.75), (0.5, -1.3), (0, -1.35)], (0, -7.3, 12.5), "lanternglow", 20))
+    for z, wide in ((1.3, 0.55), (-1.3, 0.55)):
+        p.append(cyl(wide, 0.24, (0, -7.3, 12.5 + z), "post", steps=16))
+    for z in (-0.8, -0.27, 0.27, 0.8):
+        wide = 1.27 * math.sqrt(max(0.1, 1 - (z / 1.5) ** 2))
+        p.append(tube([(wide * math.cos(a), -7.3 + wide * math.sin(a), 12.5 + z) for a in (2 * pi * k / 14 for k in range(14))], 0.045, "hazard", 5, closed=True, sub=2))
+    return join(p, "strawheron")
+
+
+made = [bigbarn(), elevator(), watertower(), balepile(), squarestack(), sunflower(), lavender(), cattails(), patchpumpkin(), *watermill(), stilthouse(), willow(), rowboat(), grandstand(), tractor(), duck(), scarepost(), harvestcock(), strawheron()]
+REACH = {"harvestcock": 1.8, "strawheron": 1.4, "bigbarn": 2.6, "elevator": 2.0, "watertower": 1.0, "watermill": 1.6, "stilthouse": 1.2, "willow": 1.4, "grandstand": 1.2, "tractor": 0.5, "watermill_wheel": 0.5, "balepile": 0.7, "squarestack": 0.6}
 AIRY = {"watermill_wheel", "duck"}
 for ob in made:
-    soot([ob], reach=REACH.get(ob.name, 0.25), rays=16 if ob.name in ("bigbarn", "elevator", "willow", "harvestcock") else 24, floor=None if ob.name in AIRY else 0.0)
+    soot([ob], reach=REACH.get(ob.name, 0.25), rays=16 if ob.name in ("bigbarn", "elevator", "willow", "harvestcock", "strawheron") else 24, floor=None if ob.name in AIRY else 0.0)
 export(sys.argv[sys.argv.index("--") + 1])
 print("faces", {o.name: len(o.data.polygons) for o in made})

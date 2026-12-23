@@ -5,6 +5,7 @@ import { drawItemIcon } from './item-icons.js';
 import { HayMeter } from './hay-meter.js';
 import { RunningOrder } from './running-order.js';
 import { SpeedDial } from './speed-dial.js';
+import { hangSigns } from './land-signs.js';
 
 const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
 const ENDINGS = ['th', 'st', 'nd', 'rd'];
@@ -23,11 +24,11 @@ export class RaceHud {
     document.body.dataset.land = plan.look; // every land paints its signs its own way
     root.innerHTML = `
       <div class="lap"><small>LAP</small><b></b><i></i></div>
-      <div class="watch sign"></div>
+      <div class="watch sign"><b></b></div>
       <ol class="order"></ol>
       <div class="chart-board sign"><b>${plan.name}</b><canvas class="map" width="440" height="400"></canvas><p>${plan.gaps.map(() => '<i>?</i>').join('')}<span>shortcuts</span></p></div>
       <div class="place"><b></b><i></i></div>
-      <div class="dial sign"><canvas width="260" height="190"></canvas><b></b><span></span></div>
+      <div class="dial sign"><canvas class="scale" width="260" height="190"></canvas><b></b><span></span></div>
       <div class="rack sign"><canvas class="hay" width="230" height="158"></canvas><p><kbd>Space</kbd>burn it</p><p><kbd>Q</kbd>drop it</p></div>
       <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
       <div class="call"></div>
@@ -44,10 +45,11 @@ export class RaceHud {
     this.hay = new HayMeter(root.querySelector('.hay'));
     this.dial = new SpeedDial(root.querySelector('.dial'), mapColours(plan.look));
     this.order = this.alone ? null : new RunningOrder(root.querySelector('.order'), race);
-    this.watch = root.querySelector('.watch');
-    this.watch.hidden = this.alone; // a time trial wears its clock in big letters
+    this.watch = root.querySelector('.watch b');
+    this.watch.parentNode.hidden = this.alone; // a time trial wears its clock in big letters
     this.ways = [...root.querySelectorAll('.chart-board i')];
     known.forEach((on, i) => on && this.#open(i));
+    hangSigns(root, plan.look);
     this.map = new MownMap(root.querySelector('.map'), race, ghost);
     this.place.classList.toggle('clock', this.alone);
     this.shown = {};
@@ -169,7 +171,7 @@ export class RaceHud {
       this.hand.classList.toggle('full', v !== null);
       drawItemIcon(this.icon, v);
     });
-    this.hay.draw(kart.rack);
+    this.hay.draw(kart.rack, race.clock);
     this.dial.draw(kart, dt);
     this.order?.draw();
     // Facing back along the road for more than a moment.

@@ -13,14 +13,34 @@ export class HayMeter {
     this.shown = '';
   }
 
-  draw({ bales, loose, burning }) {
+  draw({ bales, loose, burning }, clock = 0) {
     const part = bales < RACK_SIZE ? Math.floor(loose * 14) / 14 : 0;
-    const now = `${bales} ${part} ${burning > 0}`;
+    const now = `${bales} ${part} ${burning > 0 ? Math.floor(clock * 20) : ''}`;
     if (now === this.shown) return;
     this.shown = now;
     this.canvas.classList.toggle('burning', burning > 0);
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     SPOTS.forEach((spot, i) => this.#bale(spot, i < bales ? 1 : i === bales ? part : 0));
+    if (burning > 0) this.#blaze(clock);
+  }
+
+  /** Tongues of fire over the whole pile, a new shape twenty times a second. */
+  #blaze(clock) {
+    const { g } = this;
+    for (const [size, colour] of [[1, '#ff5a12'], [0.68, '#ffa52a'], [0.36, '#fff2a8']]) {
+      g.fillStyle = colour;
+      for (let k = 0; k < 7; k++) {
+        const x = 24 + k * 30;
+        const high = (74 + 46 * Math.sin(k * 2.3 + Math.floor(clock * 20) * 1.9)) * size * (k % 6 ? 1.2 : 0.75);
+        const wide = 25 * size;
+        const lean = 12 * Math.sin(k + clock * 17);
+        g.beginPath();
+        g.moveTo(x, 156);
+        g.bezierCurveTo(x - wide * 1.5, 156 - high * 0.3, x - wide * 0.4, 156 - high * 0.55, x + lean, 156 - high);
+        g.bezierCurveTo(x + wide * 0.4, 156 - high * 0.6, x + wide * 1.5, 156 - high * 0.3, x, 156);
+        g.fill();
+      }
+    }
   }
 
   #bale([x, y], full) {

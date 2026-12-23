@@ -1,6 +1,7 @@
 // After the line: from which place to which, time, laps, shortcuts found, and what everyone else did.
 import { clockText, ordinal } from '../hud/race-hud.js';
 import { drawHead } from './head-badges.js';
+import { hangSigns } from '../hud/land-signs.js';
 import { drawLapChart } from './lap-chart.js';
 import { POINTS } from '../race/field-cup.js';
 
@@ -43,6 +44,7 @@ export class FinishBoard {
         <p class="ways">${waysFound(race.track.gaps, found, race.track.plan.clue)}</p>
         <div class="go">${cup ? `<button class="next">${cup.last ? 'See the cup' : 'Next field'}</button>` : '<button class="again">Race again</button>'}<button class="leave">Leave</button></div>
       </section>`;
+    hangSigns(this.root, race.track.plan.look);
     this.root.onclick = (e) => {
       const button = e.target.closest('button');
       if (button?.classList.contains('again')) onAgain();

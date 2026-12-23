@@ -38,6 +38,7 @@ export const lanternFen = {
   reeds: 520,
   lilies: 240,
   scenery: [
+    { what: 'strawheron', x: -146, z: -99, turn: 3.05, size: 1.45 },
     { what: 'watermill', x: 64, z: -52, turn: 0.5, size: 1.25 }, { what: 'stilthouse', x: 12, z: -12, turn: 2.2 }, { what: 'stilthouse', x: 92, z: 76, turn: -1.9, size: 1.2 }, { what: 'stilthouse', x: -62, z: 14, turn: 1.2, size: 1.15 },
     { what: 'willow', x: -8, z: -88, size: 1.2 }, { what: 'willow', x: 88, z: -58, size: 1.15 }, { what: 'willow', x: -56, z: -66, size: 1.25 }, { what: 'willow', x: 34, z: 62, size: 1.3 }, { what: 'willow', x: -112, z: 52, size: 1.0 }, { what: 'willow', x: 80, z: 4, size: 1.05 }, { what: 'willow', x: -44, z: 84, size: 1.1 }, { what: 'willow', x: -66, z: -108, size: 1.2 },
     { what: 'rowboat', x: 24, z: -100, turn: 0.4, afloat: 0 }, { what: 'rowboat', x: 80, z: 60, turn: 2.0, afloat: 0 }, { what: 'rowboat', x: -84, z: 24, turn: 1.1, afloat: 0 }, { what: 'grandstand', x: -30, z: -119, turn: Math.PI, afloat: 0 },

@@ -21,6 +21,7 @@ export class MownMap {
     this.pen = this.land.getContext('2d');
     this.image = this.pen.createImageData(FIELD, FIELD);
     this.wait = 0;
+    this.rim = race.track.plan.look === 'moor' ? '#fffae6' : '#2b1d10';
     const { track } = race;
     this.paint = Object.fromEntries(Object.entries(mapColours(track.plan.look)).map(([key, hex]) => [key, rgb(hex)]));
     let [x0, x1, z0, z1] = [1e9, -1e9, 1e9, -1e9];
@@ -96,7 +97,7 @@ export class MownMap {
     g.imageSmoothingEnabled = true;
     const land = [this.land, view.x + FIELD / 2, view.z + FIELD / 2, view.w, view.h, left, top, view.w * scale, view.h * scale];
     g.save();
-    g.shadowColor = 'rgba(255,250,230,1)';
+    g.shadowColor = this.rim; // a line round the road that shows on this land's board
     g.shadowBlur = 5;
     g.drawImage(...land);
     g.drawImage(...land);

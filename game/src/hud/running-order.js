@@ -9,7 +9,7 @@ export class RunningOrder {
     this.lines = race.karts.map((kart) => {
       const row = document.createElement('li');
       row.className = kart.id === race.hero ? 'mine' : '';
-      row.innerHTML = '<canvas width="72" height="72"></canvas><b></b><canvas class="held" width="60" height="60"></canvas>';
+      row.innerHTML = '<canvas class="head" width="72" height="72"></canvas><b></b><canvas class="held" width="60" height="60"></canvas>';
       drawHead(row.firstChild, kart.driver);
       list.append(row);
       return { row, gap: row.querySelector('b'), held: row.lastChild, shown: {} };
@@ -20,8 +20,7 @@ export class RunningOrder {
     for (const kart of this.race.karts) {
       const line = this.lines[kart.id];
       const { shown } = line;
-      if (shown.place !== kart.laps.place) line.row.style.setProperty('--at', kart.laps.place - 1);
-      shown.place = kart.laps.place;
+      if (shown.place !== kart.laps.place) this.#move(line, kart.laps.place);
       const gap = this.#gap(kart.laps);
       if (shown.gap !== gap) line.gap.textContent = gap;
       shown.gap = gap;
@@ -31,6 +30,17 @@ export class RunningOrder {
       }
       shown.item = kart.item;
     }
+  }
+
+  /** A row slides to its new place. Whoever moves up hops for joy, whoever drops back ducks. */
+  #move({ row, shown }, place) {
+    row.style.setProperty('--at', place - 1);
+    if (shown.place) {
+      row.classList.remove('up', 'back');
+      void row.offsetWidth;
+      row.classList.add(place < shown.place ? 'up' : 'back');
+    }
+    shown.place = place;
   }
 
   /** Seconds behind the leader, taken where the kart is now. */
