@@ -94,8 +94,8 @@ from a seed, so a race can be run again exactly, in the browser or in a test. `s
 node --test tests/*.test.js
 ```
 
-The tests run whole races on all four tracks, let go of the first bale too early, on the word and
-too late, time every gap closed and open against the road,
+The tests run whole races on all four tracks, see that everybody gets past the combine, let go of
+the first bale too early, on the word and too late, time every gap closed and open against the road,
 drive through the heath fire with a full rack and an empty one,
 measure both ways through the big bends, turn a struck kart round and check it comes out where it
 went in, run karts into dropped bales with and without fire, race a kart against its own ghost, and

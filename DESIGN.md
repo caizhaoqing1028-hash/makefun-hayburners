@@ -60,7 +60,9 @@ The picture belongs to the race, so everything written stands at the edge and ha
 
 Places and reading never change from field to field. What the signs are made of does: a picket fence
 with daisies in the meadow, tied feed sacks and wheat at Harvest Mile, lit paper lanterns in the fen,
-slate with heath fire in its cracks on the moor. `hud/land-signs.js` paints them, no picture files.
+slate with heath fire in its cracks on the moor. The ring round the item is a wreath of the same things,
+and an empty hand shows the key that will use the next one. `hud/land-signs.js` paints them all, no
+picture files.
 
 The rule has to be seen on the ground as well. Standing growth reaches the axles, the reel leaves short
 stubble combed the way it went, and a warning on the ground stands up as a low fence of light, because
