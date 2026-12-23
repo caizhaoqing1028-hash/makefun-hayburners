@@ -146,6 +146,14 @@ export class RaceHud {
     this.say('Your own line!', 2.4, 'got rule', track.plan.helper.kind === 'sprinklers' ? 'it stays cut until water brings it back' : 'what you cut stays cut');
   }
 
+  /** Once a race, when the moor's fire first stands across the road ahead: what it is good for, while there is hay to be had. */
+  #fireAhead(kart) {
+    const { helper } = this.race;
+    if (this.warned || this.calling > 0 || helper?.kind !== 'moorfire' || helper.worth(kart.laps.along) === 1) return;
+    this.warned = true;
+    this.say('Fire ahead!', 2.2, 'fire', 'it lights every bale on the rack');
+  }
+
   draw(dt) {
     const { race } = this;
     const kart = race.karts[race.hero];
@@ -180,6 +188,7 @@ export class RaceHud {
     this.backwards = Math.cos(way) < -0.35 && kart.speed > 3 && !kart.spin.busy ? (this.backwards ?? 0) + dt : 0;
     if (this.backwards > 1 && this.calling <= 0) this.say('Turn round', 0.8);
     this.#ownLine(kart, dt);
+    this.#fireAhead(kart);
     this.map.draw(dt);
     if (this.calling > 0) {
       this.calling -= dt;
