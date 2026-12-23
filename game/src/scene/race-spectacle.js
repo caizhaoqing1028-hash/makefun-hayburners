@@ -90,11 +90,11 @@ export class RaceSpectacle {
       else this.marks.lift(key);
       if (!sliding) continue;
       const step = driftStep(kart.driftTime);
-      if (Math.random() < dt * 46) this.fly.puff({ x, y: kart.y + 0.2, z, vx: Math.sin(kart.heading) * kart.speed * 0.25 - fz * hand * 1.2, vy: 1 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.25 + fx * hand * 1.2, colour: step ? HEAT[step] : this.look.dust, a: step ? 0.4 : 0.24, size: 0.45, grow: 2.1, life: 0.55, fall: -0.6, glow: step ? 0.3 : 0 });
+      if (Math.random() < dt * 46) this.fly.puff({ x, y: kart.y + 0.2, z, vx: Math.sin(kart.heading) * kart.speed * 0.25 - fz * hand * 1.2, vy: 1 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.25 + fx * hand * 1.2, colour: step ? HEAT[step] : this.look.dust, a: step ? 0.5 : 0.26, size: 0.5, grow: 2.5, life: 0.6, fall: -0.7, glow: step ? 0.35 : 0 });
       if (step > 0) {
-        for (let n = 0; n < 2; n++) {
-          if (Math.random() > dt * 70) continue;
-          this.fly.puff({ x, y: kart.y + 0.12, z, vx: Math.sin(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 - fz * hand * 3, vy: 2 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 + fx * hand * 3, colour: HEAT[step], a: 0.9, size: 0.12 + step * 0.03, life: 0.34, fall: 12, glow: 1 });
+        for (let n = 0; n < 4; n++) {
+          if (Math.random() > dt * 62) continue;
+          this.fly.puff({ x, y: kart.y + 0.12, z, vx: Math.sin(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 - fz * hand * 3, vy: 2 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.45 + (Math.random() - 0.5) * 6 + fx * hand * 3, colour: HEAT[step], a: 1, size: 0.15 + step * 0.03, life: 0.42, fall: 12, glow: 1 });
         }
       }
     }
