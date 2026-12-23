@@ -226,15 +226,32 @@ def bramble():
 
 
 def seed():
-    p = [ball(0.24, (0, 0, 0), "berry", sub=3)]
-    for k in range(26):
-        z = 1 - 2 * (k + 0.5) / 26
-        a = k * 2.4
+    """A ripe blackberry caught in its own thorny runner."""
+    p = [ball(0.17, (0, 0, 0), "berry", (1, 1, 1.2), 2)]
+    for k in range(38):
+        z = 1 - 2 * (k + 0.5) / 38
+        a = k * 2.39996
         r = math.sqrt(1 - z * z)
-        d = Vector((math.cos(a) * r, math.sin(a) * r, z))
-        ob = lathe([(0.045, 0.2), (0, 0.42)], (0, 0, 0), "thorn", 6, smooth=10)
-        ob.data.transform(d.to_track_quat("Z", "Y").to_matrix().to_4x4())
-        p.append(ob)
+        p.append(ball(0.062, (math.cos(a) * r * 0.19, math.sin(a) * r * 0.19, z * 0.235), "berry", sub=2))
+    for k in range(6):
+        a = k * pi / 3
+        out = lambda far, high, side=0.0: (math.cos(a) * far - math.sin(a) * side, math.sin(a) * far + math.cos(a) * side, high)
+        p.append(sheet([out(0.02, 0.27), out(0.12, 0.28, -0.05), out(0.25, 0.2), out(0.12, 0.28, 0.05)], "leaf", 0.012))
+    p.append(tube([(0, 0, 0.24), (0.02, 0, 0.33), (0.07, 0, 0.4)], 0.024, "leaf", steps=7, sub=3))
+    ring = lambda t: Vector((math.cos(t) * (0.385 + 0.03 * math.sin(3 * t)), math.sin(t) * (0.385 + 0.03 * math.sin(3 * t)), 0.13 * math.sin(2 * t + 0.6)))
+    p.append(tube([ring(k * pi / 6) for k in range(12)], 0.036, "vine", steps=8, closed=True, sub=4))
+    for k in range(16):
+        t = k * pi / 8 + 0.1
+        at = ring(t)
+        way = Vector((math.cos(t + 0.35), math.sin(t + 0.35), 0.75 * (1 if k % 2 else -1))).normalized()
+        thorn = lathe([(0.03, 0.02), (0, 0.15)], (0, 0, 0), "thorn", 6, smooth=10)
+        thorn.data.transform(Matrix.Translation(at) @ way.to_track_quat("Z", "Y").to_matrix().to_4x4())
+        p.append(thorn)
+    for t in (0.7, 2.9, 5.0):
+        c = ring(t)
+        w = Vector((math.cos(t), math.sin(t), 0.25))
+        q = Vector((-math.sin(t), math.cos(t), 0.1))
+        p.append(sheet([c, c + w * 0.1 + q * 0.075, c + w * 0.27, c + w * 0.1 - q * 0.075], "brambleleaf", 0.014))
     return join(p, "seed")
 
 

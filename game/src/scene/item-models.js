@@ -4,7 +4,7 @@ import * as THREE from '../../vendor/three.min.js';
 export const ITEM_COLOURS = { roller: '#ffb01f', bramble: '#ff3d9a', bees: '#ffe11a', rain: '#3aa0ff', deck: '#ff4a26' };
 const SCATTER_SECONDS = 1.4;
 const BALE_ON_ROAD = 2.15; // times its size on the rack, so it reads from three lanes away
-const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['jar', 1.05], rain: ['cloud', 0.3], deck: ['deckarm', 0.62] };
+const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['jar', 1.05], rain: ['cloud', 0.3], deck: ['deckarm', 0.5] };
 
 /** Paint for the rings that warn: seen through the growth, but never over a kart that stands in front. */
 function groundSign(colour) {
@@ -38,8 +38,14 @@ export class ItemModels {
     const [name, size] = SHOWN[kind];
     const holder = new THREE.Group();
     const model = this.make(name);
-    if (kind === 'deck') model.position.x = -0.85;
     holder.add(model);
+    if (kind === 'deck') {
+      // Both arms, folded out: a fat reel right across the hoop.
+      const other = this.make(name);
+      other.rotation.y = Math.PI;
+      holder.add(other);
+      for (const arm of [model, other]) arm.scale.set(1, 2.1, 2.1);
+    }
     holder.scale.setScalar(size);
     return holder;
   }
@@ -132,7 +138,7 @@ export class ItemModels {
       h.size += (goal - h.size) * Math.min(1, dt * 9);
       for (const [name, thing] of Object.entries(h.things)) {
         thing.visible = name === kind;
-        thing.rotation.y = clock * 1.7;
+        thing.rotation.y = name === 'deck' ? 0.5 * Math.sin(clock * 1.7) : clock * 1.7; // a bar must never be seen end on
         thing.scale.setScalar(SHOWN[name][1] * h.size);
       }
       h.ribbon.color.set(ITEM_COLOURS[kind]);
