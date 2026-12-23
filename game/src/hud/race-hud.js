@@ -146,12 +146,16 @@ export class RaceHud {
     this.say('Your own line!', 2.4, 'got rule', track.plan.helper.kind === 'sprinklers' ? 'it stays cut until water brings it back' : 'what you cut stays cut');
   }
 
-  /** Once a race, when the moor's fire first stands across the road ahead: what it is good for, while there is hay to be had. */
+  /** When the moor's fire first stands across the road ahead, and when it waits before the line on the last lap: what it is good for. */
   #fireAhead(kart) {
-    const { helper } = this.race;
-    if (this.warned || this.calling > 0 || helper?.kind !== 'moorfire' || helper.worth(kart.laps.along) === 1) return;
-    this.warned = true;
-    this.say('Fire ahead!', 2.2, 'fire', 'it lights every bale on the rack');
+    const { helper, track, lapsToRun } = this.race;
+    if (this.calling > 0 || helper?.kind !== 'moorfire' || helper.worth(kart.laps.along) === 1) return;
+    const last = kart.laps.done === lapsToRun - 1 && kart.laps.along > track.length * 0.83;
+    if (last ? this.lastFire : this.firstFire) return;
+    this.firstFire = true;
+    this.lastFire = last;
+    if (last) this.say('One last fire!', 2.4, 'fire', 'it lights every bale before the line');
+    else this.say('Fire ahead!', 2.2, 'fire', 'it lights every bale on the rack');
   }
 
   draw(dt) {
