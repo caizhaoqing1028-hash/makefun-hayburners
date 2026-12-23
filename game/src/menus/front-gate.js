@@ -2,6 +2,7 @@
 // walks round whichever scarecrow is picked.
 import { drawHead } from './head-badges.js';
 import { clockText } from '../hud/race-hud.js';
+import { hangSign } from '../hud/land-signs.js';
 
 const RIVALS = [['Sunday drivers', 1], ['Race day', 0.35], ['Harvest rush', 0], ['Time trial', 0.35]];
 const ALONE = 3; // the last of them: nobody but your own ghost
@@ -45,14 +46,15 @@ export class FrontGate {
         <header><h1>Hayburners</h1><p>Mow your own racing line. Burn the hay.</p></header>
         <div class="fields">${tracks.map((t) => {
           const best = records.of(t.id);
-          return `<button data-track="${t.id}" class="field ${t.look}"><canvas width="120" height="120"></canvas><b>${t.name}</b><em>${best.lap ? `best lap ${clockText(best.lap)}` : `${t.time}, ${t.hint}`}</em></button>`;
+          return `<button data-track="${t.id}" class="field" data-land="${t.look}"><canvas class="road" width="120" height="120"></canvas><b>${t.name}</b><em>${best.lap ? `best lap ${clockText(best.lap)}` : `${t.time}, ${t.hint}`}</em></button>`;
         }).join('')}</div>
         <div class="crows">${drivers.map((d) => `<button data-crow="${d.id}" title="${d.name}" style="--paint:${d.paint}"><canvas width="128" height="128"></canvas></button>`).join('')}</div>
         <div class="about"></div>
         <div class="rivals">${RIVALS.map(([name], i) => `<button data-rivals="${i}">${name}</button>`).join('')}</div>
         <div class="go"><button class="race">Race</button><button class="cup">Four Field Cup</button></div>
       </section>`;
-    root.querySelectorAll('.field canvas').forEach((canvas, i) => drawRoad(canvas, tracks[i]));
+    root.querySelectorAll('.road').forEach((canvas, i) => drawRoad(canvas, tracks[i]));
+    root.querySelectorAll('.field').forEach((field, i) => hangSign(field, tracks[i].look, i));
     root.querySelectorAll('.crows canvas').forEach((canvas, i) => drawHead(canvas, drivers[i]));
     root.onclick = (e) => {
       const button = e.target.closest('button');
@@ -100,7 +102,10 @@ export class FrontGate {
     }
     const d = drivers.find((x) => x.id === choice.crow);
     const { build } = d;
-    root.querySelector('.about').innerHTML = `<b style="--paint:${d.paint}">${d.name}</b><p>${d.line}</p>${bar('speed', (build.top - 0.95) / 0.075)}${bar('grip', (build.grip - 0.86) / 0.22)}${bar('reel', (build.reel - 1.2) / 0.8)}${bar('weight', (build.weight - 0.5) / 1.1)}`;
+    const about = root.querySelector('.about');
+    about.innerHTML = `<b style="--paint:${d.paint}">${d.name}</b><p>${d.line}</p>${bar('speed', (build.top - 0.95) / 0.075)}${bar('grip', (build.grip - 0.86) / 0.22)}${bar('reel', (build.reel - 1.2) / 0.8)}${bar('weight', (build.weight - 0.5) / 1.1)}`;
+    about.dataset.land = this.tracks.find((t) => t.id === choice.track).look;
+    hangSign(about, about.dataset.land);
   }
 
   close() {

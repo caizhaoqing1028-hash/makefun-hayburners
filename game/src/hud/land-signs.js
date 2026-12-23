@@ -240,7 +240,7 @@ const meadow = {
       dot(g, x + wide / 2, foot - 0.7, 0.17, '#6b6b72', 0.07);
     }
     // Rails across, where something is written.
-    for (const [y, high] of { map: [[0.42, 2.35], [h - 2.5, 2.05]], dial: [[h - 2.75, 2.1]], rack: [[h - 4.55, 4.15]], board: [[0.9, h - 2]] }[kind] ?? []) {
+    for (const [y, high] of { map: [[0.42, 2.35], [h - 2.5, 2.05]], dial: [[h - 2.75, 2.1]], rack: [[h - 4.55, 4.15]], board: [[0.9, h - 2]], field: [[0.55, h - 1.1]] }[kind] ?? []) {
       trace(g, [[-0.75, y + 0.1], [w + 0.7, y - 0.1], [w + 0.75, y + high], [-0.7, y + high + 0.1]]);
       paint(g, shade(g, y, y + high, '#fffef8', '#efe3c4'));
       inside(g, () => {
@@ -251,7 +251,7 @@ const meadow = {
     }
   },
   signLife(g, w, h, { dice, kind }) {
-    if (kind === 'map' || kind === 'board') {
+    if (kind === 'map' || kind === 'board' || kind === 'field') {
       tuft(g, -1.8, h + 1, 4.6, 2, dice);
       tuft(g, w - 2.6, h + 1, 4.4, 2, dice);
     } else if (kind === 'dial') tuft(g, w - 1.5, h + 0.9, 3.6, 2, dice);
@@ -341,7 +341,7 @@ const harvest = {
   signLife(g, w, h, { kind }) {
     if (kind === 'watch') return;
     const [left, right] = [[0.6, h + 0.6, -1], [w - 0.6, h + 0.6, 1]];
-    for (const [x, y, way] of { dial: [right], board: [left, right] }[kind] ?? [left]) {
+    for (const [x, y, way] of { dial: [right], field: [right], board: [left, right] }[kind] ?? [left]) {
       for (const lean of [0.95, 0.5, 0.1]) wheat(g, x, y, { map: 4.1, board: 5 }[kind] ?? 3.3, way * lean);
       rope(g, [[x - 0.45, y - 0.9], [x + 0.45, y - 0.75]], 0.3);
     }
@@ -499,31 +499,33 @@ const moor = {
 };
 
 const LANDS = { meadow, harvest, fen, moor };
-const KINDS = { watch: 'watch', dial: 'dial', rack: 'rack', 'chart-board': 'map', board: 'board', hand: 'hand' };
+const KINDS = { watch: 'watch', dial: 'dial', rack: 'rack', 'chart-board': 'map', board: 'board', hand: 'hand', field: 'field', about: 'field' };
 
-/** Puts a board behind every sign, and over it whatever moves: flowers, wheat, tassels, embers. */
-export function hangSigns(root, land) {
+/** Puts a board of the land's own stuff behind one sign, and over it whatever moves: flowers, wheat, tassels, embers. */
+export function hangSign(sign, land, i = 0) {
   const stuff = LANDS[land] ?? meadow;
   const unit = Math.min(window.innerWidth * 0.01, window.innerHeight * 0.0178);
   const dots = Math.max(16, unit * 1.3 * Math.min(2, window.devicePixelRatio));
-  root.querySelectorAll('.sign, .order li, .board, .hand').forEach((sign, i) => {
-    const [w, h] = [sign.offsetWidth / unit, sign.offsetHeight / unit];
-    if (!w) return;
-    const row = sign.tagName === 'LI';
-    const more = { i, kind: KINDS[sign.classList[0]], mine: sign.classList.contains('mine') };
-    const sheets = row ? [['backing', stuff.row], ['alive', stuff.rowLife]] : more.kind === 'hand' ? [['backing', stuff.wreath]] : [['backing', stuff.sign], ['alive', stuff.signLife]];
-    const layers = sheets.map(([name, draw]) => {
-      const canvas = document.createElement('canvas');
-      canvas.className = name;
-      canvas.width = Math.ceil((w + ROOM * 2) * dots);
-      canvas.height = Math.ceil((h + ROOM * 2) * dots);
-      const g = canvas.getContext('2d');
-      g.dots = dots;
-      g.scale(dots, dots);
-      g.translate(ROOM, ROOM);
-      draw(g, w, h, { ...more, dice: makeDice(i * 7 + 3) });
-      return canvas;
-    });
-    sign.prepend(...layers);
+  const [w, h] = [sign.offsetWidth / unit, sign.offsetHeight / unit];
+  if (!w) return;
+  const row = sign.tagName === 'LI';
+  const more = { i, kind: KINDS[sign.classList[0]], mine: sign.classList.contains('mine') };
+  const sheets = row ? [['backing', stuff.row], ['alive', stuff.rowLife]] : more.kind === 'hand' ? [['backing', stuff.wreath]] : [['backing', stuff.sign], ['alive', stuff.signLife]];
+  const layers = sheets.map(([name, draw]) => {
+    const canvas = document.createElement('canvas');
+    canvas.className = name;
+    canvas.width = Math.ceil((w + ROOM * 2) * dots);
+    canvas.height = Math.ceil((h + ROOM * 2) * dots);
+    const g = canvas.getContext('2d');
+    g.dots = dots;
+    g.scale(dots, dots);
+    g.translate(ROOM, ROOM);
+    draw(g, w, h, { ...more, dice: makeDice(i * 7 + 3) });
+    return canvas;
   });
+  sign.prepend(...layers);
+}
+
+export function hangSigns(root, land) {
+  root.querySelectorAll('.sign, .order li, .board, .hand').forEach((sign, i) => hangSign(sign, land, i));
 }
