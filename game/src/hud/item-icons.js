@@ -120,15 +120,8 @@ export function drawItemIcon(canvas, kind) {
   g.restore();
 }
 
-/** Nothing in hand: a bare hoop like those over the road, waiting for what hangs in the next one. */
+/** Nothing in hand: the wreath round the plate waits for what hangs in the next hoop. */
 function emptyHoop(g) {
-  g.fillStyle = 'rgba(43,29,16,0.3)';
-  disc(g, 0, 0, 84);
-  g.lineWidth = 20;
-  for (let i = 0; i < 16; i++) {
-    g.strokeStyle = i % 2 ? '#fff8e4' : '#e8b84a';
-    g.beginPath();
-    g.arc(0, 0, 88, (i * Math.PI) / 8, ((i + 1.04) * Math.PI) / 8);
-    g.stroke();
-  }
+  g.fillStyle = 'rgba(43,29,16,0.42)';
+  disc(g, 0, 0, 104);
 }

@@ -154,6 +154,36 @@ function grain(g, w, h, colour, count, dice, upright) {
   }
 }
 
+/** Does something at even steps round a wreath, turned so that up points away from its middle. */
+function round(g, w, r, count, draw, start = 0) {
+  for (let k = 0; k < count; k++) {
+    g.save();
+    g.translate(w / 2, w / 2);
+    g.rotate(start + (k / count) * TAU);
+    g.translate(0, -r);
+    draw(k);
+    g.restore();
+  }
+}
+
+const circle = (w, r) => Array.from({ length: 41 }, (_, k) => [w / 2 + r * Math.sin((k / 40) * TAU), w / 2 - r * Math.cos((k / 40) * TAU)]);
+
+function leaf(g, long, lean, colour) {
+  g.save();
+  g.rotate(lean);
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.quadraticCurveTo(-0.55, -long * 0.55, 0, -long);
+  g.quadraticCurveTo(0.55, -long * 0.55, 0, 0);
+  paint(g, colour, 0.1);
+  g.restore();
+}
+
+function poppy(g, r, petal, heart) {
+  for (const [fill, more] of [[INK, 0.12], [petal, 0]]) for (let k = 0; k < 4; k++) dot(g, Math.sin(k * 1.571) * r * 0.45, Math.cos(k * 1.571) * r * 0.45, r * 0.52 + more, fill);
+  dot(g, 0, 0, r * 0.27, heart);
+}
+
 const inside = (g, draw) => {
   g.save();
   g.clip();
@@ -177,6 +207,12 @@ const meadow = {
   },
   rowLife(g, w, h, { mine }) {
     if (mine) daisy(g, w - 0.1, 0.1, 1.05);
+  },
+  wreath(g, w, h, { dice }) {
+    thread(g, circle(w, 5.5), INK, 0.62);
+    thread(g, circle(w, 5.5), '#4c9a2a', 0.36);
+    round(g, w, 5.5, 22, (k) => leaf(g, 1.5 + dice() * 0.5, (k % 2 ? 0.8 : -0.8) + dice() * 0.4, k % 3 ? '#5fae33' : '#3f8a24'));
+    round(g, w, 5.7, 9, () => daisy(g, 0, 0, 1.15), 0.2);
   },
   sign(g, w, h, { dice, kind }) {
     if (kind === 'watch') {
@@ -250,6 +286,15 @@ const harvest = {
     if (!mine) return;
     wheat(g, w - 1, h * 0.7, 2.1, 0.95);
     wheat(g, w - 1, h * 0.7, 2.1, 1.7);
+  },
+  wreath(g, w, h, { dice }) {
+    rope(g, circle(w, 5.35), 0.62);
+    round(g, w, 5.35, 16, () => {
+      g.rotate(1.12 + dice() * 0.3);
+      wheat(g, 0, 0, 2.3, 0);
+    });
+    round(g, w, 5.75, 3, () => poppy(g, 1.25, '#e8301c', '#2b1d10'), 0.5);
+    round(g, w, 5.75, 3, () => poppy(g, 0.85, '#3f7cf0', '#ffe9a0'), 1.35);
   },
   sign(g, w, h, { kind }) {
     const small = kind === 'watch';
@@ -336,6 +381,19 @@ const fen = {
   rowLife(g, w, h, { mine }) {
     if (mine) tassel(g, w - 0.7, h - 0.7, 2.6, '#d8301f');
   },
+  wreath(g, w) {
+    rope(g, circle(w, 5.45), 0.72);
+    round(g, w, 5.75, 7, (k) => {
+      const [light, deep] = PAPERS[(k * 3 + 1) % 8];
+      glowing(g, deep, 0.9, () => {
+        g.beginPath();
+        g.ellipse(0, 0, 1.12, 0.86, 0, 0, TAU);
+        paint(g, shade(g, -0.9, 0.9, light, deep));
+      });
+      for (const x of [-0.45, 0, 0.45]) thread(g, [[x, -0.8 + Math.abs(x) * 0.2], [x * 1.5, 0], [x, 0.8 - Math.abs(x) * 0.2]], 'rgba(90,50,20,0.5)', 0.07);
+      for (const x of [-1.1, 1.1]) dot(g, x, 0, 0.26, '#5b3a22', 0.08);
+    }, 0.52);
+  },
   sign(g, w, h, { kind }) {
     const small = kind === 'watch';
     const cap = small ? 0.55 : 0.95;
@@ -406,6 +464,16 @@ const moor = {
     if (mine) for (const [x, high, lean] of [[w - 0.4, 1.9, 0.3], [w - 1.5, 1.4, -0.2], [w - 2.4, 0.95, 0.15]]) flame(g, x, 0.25, high, lean);
     else if (i % 3 !== 1) crack(g, [[w - 0.1, h * (0.3 + dice() * 0.3)], [w - 0.75, h * 0.5], [w - 1.2, h * (0.3 + dice() * 0.5)]]);
   },
+  wreath(g, w, h, { dice }) {
+    thread(g, circle(w, 5.45), INK, 1.1);
+    thread(g, circle(w, 5.45), '#5d4b66', 0.78);
+    thread(g, circle(w, 5.32), 'rgba(255,240,230,0.35)', 0.14);
+    for (const at of [0.5, 2.3, 4.1, 5.5]) crack(g, [0, 0.1, 0.2, 0.32].map((t, k) => [w / 2 + (5.45 + (k % 2 ? 0.26 : -0.22)) * Math.sin(at + t), w / 2 - (5.45 + (k % 2 ? 0.26 : -0.22)) * Math.cos(at + t)]));
+    round(g, w, 5.5, 5, () => {
+      for (const lean of [-0.85, 0.85, -0.3, 0.35]) heather(g, lean * 0.7, 0.25, 2.1 + dice() * 0.4, lean, dice);
+    }, 1.35);
+    for (const [at, high] of [[-0.42, 1.5], [-0.14, 2.3], [0.16, 1.8], [0.42, 1.25]]) flame(g, w / 2 + 5.6 * Math.sin(at), w / 2 - 5.6 * Math.cos(at) + 0.4, high, at * 0.8);
+  },
   sign(g, w, h, { dice, kind }) {
     const shape = slab(w, h, dice, kind === 'watch' ? 0 : 1.5);
     trace(g, shape);
@@ -431,19 +499,20 @@ const moor = {
 };
 
 const LANDS = { meadow, harvest, fen, moor };
-const KINDS = { watch: 'watch', dial: 'dial', rack: 'rack', 'chart-board': 'map', board: 'board' };
+const KINDS = { watch: 'watch', dial: 'dial', rack: 'rack', 'chart-board': 'map', board: 'board', hand: 'hand' };
 
 /** Puts a board behind every sign, and over it whatever moves: flowers, wheat, tassels, embers. */
 export function hangSigns(root, land) {
   const stuff = LANDS[land] ?? meadow;
   const unit = Math.min(window.innerWidth * 0.01, window.innerHeight * 0.0178);
   const dots = Math.max(16, unit * 1.3 * Math.min(2, window.devicePixelRatio));
-  root.querySelectorAll('.sign, .order li, .board').forEach((sign, i) => {
+  root.querySelectorAll('.sign, .order li, .board, .hand').forEach((sign, i) => {
     const [w, h] = [sign.offsetWidth / unit, sign.offsetHeight / unit];
     if (!w) return;
     const row = sign.tagName === 'LI';
     const more = { i, kind: KINDS[sign.classList[0]], mine: sign.classList.contains('mine') };
-    const layers = [['backing', row ? stuff.row : stuff.sign], ['alive', row ? stuff.rowLife : stuff.signLife]].map(([name, draw]) => {
+    const sheets = row ? [['backing', stuff.row], ['alive', stuff.rowLife]] : more.kind === 'hand' ? [['backing', stuff.wreath]] : [['backing', stuff.sign], ['alive', stuff.signLife]];
+    const layers = sheets.map(([name, draw]) => {
       const canvas = document.createElement('canvas');
       canvas.className = name;
       canvas.width = Math.ceil((w + ROOM * 2) * dots);
