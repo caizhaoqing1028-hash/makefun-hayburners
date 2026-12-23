@@ -52,9 +52,9 @@ export class RoadsideCamera {
     // It starts far off, high and with a long lens, so that the last row stands as tall as the first.
     const from = this.track.place(19 + (box + 5.6 - 19) * t, hand * 9.5 + (kart.side + hand * 3.1 - hand * 9.5) * t);
     const to = this.track.place(-9.5 + (box - 8 + 9.5) * t, hand * (0.4 - 1.6 * t));
-    this.camera.position.set(from.x, from.y + 6.4 - 4.1 * t + Math.sin(t * Math.PI) * 0.6, from.z);
+    this.camera.position.set(from.x, from.y + 5.5 - 3.2 * t + Math.sin(t * Math.PI) * 0.6, from.z);
     this.look.set(to.x, to.y + 1.5 - t, to.z);
-    this.camera.fov = 16 + t ** 1.65 * 32;
+    this.camera.fov = 16.5 + t ** 1.65 * 31.5;
     this.#aim();
   }
 

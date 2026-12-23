@@ -6,7 +6,7 @@
 [![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
-![First lap on Harvest Mile: Cobb leads down a lane of his own. Burl, two tenths behind with hay burning out of both pipes, slides off into the standing wheat and cuts the next one, towards three hoops](screenshots/1-cover.jpg)
+![First lap on Harvest Mile: Burl, three tenths behind with hay burning out of both pipes, slides through the standing wheat and leaves a lane of his own. Ahead of him Cobb, stung in the lead, goes round his one loop, and Potts draws level](screenshots/1-cover.jpg)
 
 Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a mowing
 reel on the nose, and whoever drives somewhere first cuts the road open for everybody else.

@@ -31,7 +31,7 @@ export async function photoFromAddress({ day, loop, tracks }) {
     race.selfDriven = race.clock < played || has('S');
     return { steer: has('R') - has('L'), gas: has('B') ? 0 : 1, brake: Number(has('B')), drift: has('D'), use: has('U'), back: false, drop: has('Q') };
   };
-  const settle = 1.4; // seconds shown tick by tick, so smoke, clippings and the camera are in place
+  const settle = Math.min(1.4, until - race.clock); // seconds shown tick by tick, so smoke, clippings and the camera are in place
   while (race.clock < until - settle) {
     race.step(stick());
     // The signs watch the whole race, so what they say is what a player reads at that second.
