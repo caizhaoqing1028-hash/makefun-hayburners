@@ -5,8 +5,8 @@ import { KartRace } from '../game/src/race/kart-race.js';
 import { SCARECROWS } from '../game/src/rivals/scarecrows.js';
 import { TRACKS } from './tracks.js';
 
-function run(track, seed) {
-  const race = new KartRace({ track, drivers: SCARECROWS, seed });
+function run(track, seed, drivers = SCARECROWS) {
+  const race = new KartRace({ track, drivers, seed });
   const struck = new Array(8).fill(0);
   let muddle = 0;
   while (!race.over && race.clock < 240) {
@@ -35,6 +35,17 @@ for (const track of TRACKS) {
     t.diagnostic(`won in ${home[0].toFixed(1)} s, last home ${(home[7] - home[0]).toFixed(1)} s later, mean laps ${[0, 1, 2].map((lap) => mean(lap).toFixed(1)).join(' / ')}`);
   });
 }
+
+test('Harvest Mile: everybody gets past the combine', () => {
+  const harvest = TRACKS.find((track) => track.plan.helper?.kind === 'combine');
+  // In each of these a kart once leaned on its flank for a whole lap.
+  for (const seed of [39, 83, 97, 146]) {
+    const [first, ...rest] = SCARECROWS;
+    const { race } = run(harvest, seed, rest.toSpliced(seed % 8, 0, first));
+    const home = race.order.map((kart) => kart.laps.finished);
+    assert.ok(race.over && home[7] - home[0] < 20, `seed ${seed}: last home ${(home[7] - home[0]).toFixed(1)} s after the first`);
+  }
+});
 
 test('the same seed is the same race', () => {
   const times = () => run(TRACKS[0], 4).race.karts.map((kart) => kart.laps.finished);

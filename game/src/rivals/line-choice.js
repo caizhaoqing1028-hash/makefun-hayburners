@@ -79,12 +79,12 @@ export class LineChoice {
     const { kart, race } = this;
     const { track } = race;
     let cost = 0;
-    const ahead = (x, z) => {
+    const ahead = (x, z, from = 1) => {
       if (Math.abs(x - kart.x) > 34 || Math.abs(z - kart.z) > 34) return null;
       const p = track.locate(x, z);
       let d = p.along - here.along;
       if (d < -track.length / 2) d += track.length;
-      return d > 1 && d < reach + 12 ? { d, side: p.side } : null;
+      return d > from && d < reach + 12 ? { d, side: p.side } : null;
     };
     for (const other of race.karts) {
       if (other === kart || other.speed > kart.speed + 1) continue;
@@ -106,8 +106,11 @@ export class LineChoice {
       if (p) cost += Math.max(0, 1 - Math.abs(p.side - side) / 4) * 5;
     }
     for (const block of race.helper?.blocks ?? []) {
-      const p = ahead(block.x, block.z);
-      if (p) cost += Math.max(0, 1 - Math.abs(p.side - side) / (block.radius + 2)) * 5;
+      const p = ahead(block.x, block.z, block.flank ? -block.flank : 1);
+      if (!p) continue;
+      cost += Math.max(0, 1 - Math.abs(p.side - side) / (block.radius + 2)) * 5;
+      // Something long: once beside it, stay on this side of it until it is behind.
+      if (p.d < block.flank && (side - p.side) * (here.side - p.side) < 0) cost += 6;
     }
     if (!kart.item) {
       for (const hoop of race.pickups.hoops) {

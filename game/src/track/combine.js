@@ -9,7 +9,7 @@ export class Combine {
     this.track = track;
     this.along = plan.at * track.length;
     this.rang = new Map(); // when each kart last ran into the tin, so it rings once a bump
-    this.blocks = [{ radius: 2.5, x: 0, z: 0, y: 0, heading: 0, reel: 0 }];
+    this.blocks = [{ radius: 2.5, flank: 6, x: 0, z: 0, y: 0, heading: 0, reel: 0 }];
     this.#roll(0);
   }
 
