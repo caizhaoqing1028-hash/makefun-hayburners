@@ -216,10 +216,10 @@ const meadow = {
   },
   signLife(g, w, h, { dice, kind }) {
     if (kind === 'map' || kind === 'board') {
-      tuft(g, -0.9, h + 0.7, 5.4, 2, dice);
-      tuft(g, w - 3.6, h + 0.7, 4.4, 2, dice);
-    } else if (kind === 'dial') tuft(g, w - 3.4, h + 0.8, 4.4, 2, dice);
-    else if (kind === 'rack') tuft(g, -1, h + 0.8, 4, 2, dice);
+      tuft(g, -1.8, h + 1, 4.6, 2, dice);
+      tuft(g, w - 2.6, h + 1, 4.4, 2, dice);
+    } else if (kind === 'dial') tuft(g, w - 2.4, h + 0.9, 4, 2, dice);
+    else if (kind === 'rack') tuft(g, -1.8, h + 0.9, 3.8, 2, dice);
   },
 };
 
