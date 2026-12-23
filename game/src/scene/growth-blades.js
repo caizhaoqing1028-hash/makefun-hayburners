@@ -217,6 +217,7 @@ export class GrowthBlades {
             float along = (vUp - 0.6) / 0.4;
             float seat = fract(along * 6.0 - abs(vEar.x) * 0.8 + 0.5 * step(0.0, vEar.x));
             float plump = smoothstep(0.0, 0.32, seat) * (1.0 - 0.45 * smoothstep(0.62, 1.0, seat)) * smoothstep(0.02, 0.3, abs(vEar.x));
+            plump = mix(plump, 0.74, smoothstep(6.0, 22.0, length(vViewPosition)) * 0.85); // too fine to see from far off
             diffuseColor.rgb = mix(diffuseColor.rgb, mix(chaff, grain, plump), vEar.y * smoothstep(-0.06, 0.04, along));
           #endif`)
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
