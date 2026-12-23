@@ -27,6 +27,7 @@ export class RaceLoop {
     this.scene.focus = hero >= 0 ? hero : watch;
     this.scene.view = hero >= 0 ? 'chase' : 'pass';
     this.hud = hero >= 0 ? new RaceHud(this.hudRoot, this.race, ghost) : null;
+    if (this.hud) this.hud.camera = this.scene.chase; // no key hints over whoever is seen looking back
     this.onFinish = onFinish;
     this.finished = false;
     this.paused = false;

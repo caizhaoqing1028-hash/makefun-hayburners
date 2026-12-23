@@ -101,7 +101,7 @@ export class RaceHud {
       const n = Math.ceil(-race.clock);
       if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', n === 3 ? 'hold Space, let go on Mow!' : ''));
     } else if (race.clock < 1) this.#set('count', 0, () => this.say('Mow!', 1, 'count'));
-    this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1], (on) => this.keys.classList.toggle('show', on));
+    this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1] && this.camera?.stand !== 'behind', (on) => this.keys.classList.toggle('show', on));
     this.#set('lap', Math.min(kart.laps.done + 1, race.lapsToRun), (v) => {
       this.lap.textContent = v;
       this.laps.textContent = `/${race.lapsToRun}`;
