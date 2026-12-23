@@ -140,7 +140,8 @@ export class RaceHud {
     const laneBeside = [-4, -3, 3, 4].some((m) => field.isCut(kart.x - across * m, kart.z + along * m));
     const now = kart.drift && kart.mowing > 0.3 && laneBeside;
     this.cutting = Math.max(0, (this.cutting ?? 0) + (now ? dt : -dt));
-    if (!now || this.cutting < 0.8 || this.calling > 0) return;
+    this.earned ||= this.cutting >= 0.8; // earned while other news was up: it waits for its turn
+    if (!now || !this.earned || this.calling > 0) return;
     this.lined = true;
     this.say('Your own line!', 2.4, 'got rule', track.plan.helper.kind === 'sprinklers' ? 'it stays cut until water brings it back' : 'what you cut stays cut');
   }
