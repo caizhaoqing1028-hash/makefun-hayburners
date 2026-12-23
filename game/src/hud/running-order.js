@@ -21,7 +21,7 @@ export class RunningOrder {
       const line = this.lines[kart.id];
       const { shown } = line;
       if (shown.place !== kart.laps.place) this.#move(line, kart.laps.place);
-      const gap = this.#gap(kart.laps);
+      const gap = this.#gap(kart);
       if (shown.gap !== gap) line.gap.textContent = gap;
       shown.gap = gap;
       if (shown.item !== kart.item) {
@@ -43,9 +43,9 @@ export class RunningOrder {
     shown.place = place;
   }
 
-  /** Seconds behind the leader, taken where the kart is now. */
-  #gap({ place, behind, post }) {
-    if (post < 1) return '';
+  /** Who it is while they stand on the grid; then the seconds behind the leader, taken where the kart is now. */
+  #gap({ driver, laps: { place, behind, post } }) {
+    if (post < 1) return driver.name;
     return place === 1 ? 'leads' : `+${behind.toFixed(1)}`;
   }
 }

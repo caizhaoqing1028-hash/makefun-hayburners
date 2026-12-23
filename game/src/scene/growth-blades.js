@@ -196,7 +196,7 @@ export class GrowthBlades {
           vec2 comb = mow.gb * 2.0 - 1.0;
           float lay = clamp(dot(comb, normalize(at - cameraPosition.xz)) * 1.6, -1.0, 1.0);
           vec3 stalk = mix(cutDark, cutLight, 0.5 + 0.5 * lay);
-          vBlade = mix(vBlade, mix(stalk * 0.5, mix(stalk * (0.95 + 0.4 * lean.y), tip, step(0.86, lean.y) * 0.7), up), shorn);
+          vBlade = mix(vBlade, mix(stalk * 0.74, mix(stalk * (1.0 + 0.42 * lean.y), tip, step(0.9, lean.y) * 0.6), up), shorn);
           if (bloom > 0.5) vBlade = mix(flowers[int(mod(floor(noise21(at * 0.045 + 7.0) * 9.0) + step(0.86, lean.y), 4.0))], gapFlower, step(0.5, wild)) * (0.62 + 0.42 * min(1.0, shape.x));
           if (bloom > 1.5) vBlade = heart;
           vUp = up;`)

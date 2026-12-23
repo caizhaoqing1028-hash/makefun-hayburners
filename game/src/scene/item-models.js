@@ -7,8 +7,8 @@ const BALE_ON_ROAD = 2.15; // times its size on the rack, so it reads from three
 const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['jar', 1.05], rain: ['cloud', 0.3], deck: ['deckarm', 0.5] };
 
 /** Paint for the rings that warn: seen through the growth, but never over a kart that stands in front. */
-function groundSign(colour) {
-  const material = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.92, depthWrite: false });
+function groundSign(colour, more) {
+  const material = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.92, depthWrite: false, ...more });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       vec4 nearer = projectionMatrix * (mvPosition + vec4(0.0, 0.0, 1.5, 0.0));
@@ -25,9 +25,14 @@ export class ItemModels {
     this.group = new THREE.Group();
     this.loose = new Map();
     this.hoops = race.pickups.hoops.map((hoop) => this.#hang(hoop));
-    const ring = new THREE.RingGeometry(0.86, 1, 40);
-    ring.rotateX(-Math.PI / 2);
-    this.ring = ring;
+    const ring = (from, to) => new THREE.RingGeometry(from, to, 40).rotateX(-Math.PI / 2);
+    this.ring = ring(0.86, 1);
+    this.rim = ring(0.8, 1.06);
+    // A low fence of light on the ring: seen from a driver's seat a flat ring is only a line.
+    this.glow = new THREE.CylinderGeometry(0.93, 0.93, 0.34, 40, 1, true).translate(0, 0.17, 0);
+    const fade = [];
+    for (let i = 0; i < this.glow.attributes.position.count; i++) fade.push(1, 1, 1, this.glow.attributes.position.getY(i) > 0.1 ? 0 : 0.75);
+    this.glow.setAttribute('color', new THREE.Float32BufferAttribute(fade, 4));
   }
 
   make(name, special) {
@@ -76,7 +81,10 @@ export class ItemModels {
     model = new THREE.Group();
     const mark = (colour = ITEM_COLOURS[thing.type]) => {
       const sign = new THREE.Mesh(this.ring, groundSign(colour));
-      sign.renderOrder = 4;
+      const rim = new THREE.Mesh(this.rim, groundSign('#2b1d10', { opacity: 0.75 }));
+      const glow = new THREE.Mesh(this.glow, groundSign(colour, { vertexColors: true, side: THREE.DoubleSide }));
+      [rim.renderOrder, sign.renderOrder, glow.renderOrder] = [3, 4, 5];
+      if (thing.type !== 'rain') sign.add(rim, glow);
       this.group.add(sign);
       return sign;
     };
