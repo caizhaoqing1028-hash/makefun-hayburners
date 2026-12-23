@@ -141,11 +141,13 @@ export class RaceSpectacle {
     }
   }
 
-  #burst(x, y, z, colours, count, force) {
+  /** `straws` is how many of the pieces are long and thin; the rest are chips. */
+  #burst(x, y, z, colours, count, force, straws = 0.75) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * 6.28;
       const v = force * (0.3 + Math.random());
-      this.fly.flake({ x, y: y + 0.6 + Math.random() * 0.6, z, vx: Math.cos(a) * v, vy: 3 + Math.random() * force, vz: Math.sin(a) * v, colour: pick(colours), size: 0.14 + Math.random() * 0.24, life: 0.9 + Math.random() * 0.8 });
+      const straw = Math.random() < straws;
+      this.fly.flake({ x, y: y + 0.6 + Math.random() * 0.6, z, vx: Math.cos(a) * v, vy: 3 + Math.random() * force, vz: Math.sin(a) * v, colour: pick(colours), size: straw ? 0.3 + Math.random() * 0.3 : 0.14 + Math.random() * 0.24, slim: straw ? 0.2 : 1, life: 0.9 + Math.random() * 0.8 });
     }
   }
 
@@ -176,7 +178,8 @@ export class RaceSpectacle {
         this.#burst(kart.x - Math.sin(kart.facing), kart.y + 0.4, kart.z - Math.cos(kart.facing), [hay, '#fff0b8'], 5, 2);
         break;
       case 'struck':
-        this.#burst(kart.x, kart.y, kart.z, [hay, '#ffe9a0', kart.driver.paint], 60, 6);
+        this.#burst(kart.x, kart.y, kart.z, [hay, '#ffe9a0'], 48, 6);
+        this.#burst(kart.x, kart.y, kart.z, [kart.driver.paint], 10, 6, 0);
         if (mine) camera.jolt(0.9);
         break;
       case 'burst':
@@ -193,10 +196,10 @@ export class RaceSpectacle {
         break;
       case 'snap':
       case 'sprout':
-        this.#burst(event.x, event.y, event.z, ['#c2187a', '#7a2f5c', '#5b7f2c', '#ff9ecb'], 40, 5);
+        this.#burst(event.x, event.y, event.z, ['#c2187a', '#7a2f5c', '#5b7f2c', '#ff9ecb'], 40, 5, 0);
         break;
       case 'baa':
-        this.#burst(event.x, event.y, event.z, ['#fff8ea', '#ffffff'], 24, 4);
+        this.#burst(event.x, event.y, event.z, ['#fff8ea', '#ffffff'], 24, 4, 0);
         if (mine) camera.jolt(0.5);
         break;
       case 'finish':
