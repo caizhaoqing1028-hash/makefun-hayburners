@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three.min.js';
 import { CELLS } from '../growth/mow-field.js';
 import { FIELD } from '../track/track-shape.js';
+import { WAVES } from '../track/moor-fire.js';
 
 const PLACE_CELLS = 640;
 // The comb is sent as a direction, so the card can blend it between cells.
@@ -27,6 +28,7 @@ export class GrowthMaps {
       heightMap: { value: this.height },
       fieldSize: { value: FIELD },
       clock: { value: 0 },
+      fireX: { value: -9999 }, // where the heath fire stands; far off on every other track
       crowd: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) },
     };
     field.dirty.length = 0;
@@ -123,6 +125,8 @@ export const MAP_WORDS = /* glsl */ `
   uniform sampler2D heightMap;
   uniform float fieldSize;
   uniform float clock;
+  uniform float fireX;
+  float fireLine(float z) { return fireX${WAVES.map(([far, often, shift]) => ` + ${far.toFixed(3)} * sin(z * ${often.toFixed(4)} + ${shift.toFixed(3)})`).join('')}; }
   vec2 mapSpot(vec2 xz) { return xz / fieldSize + 0.5; }
   float groundAt(vec2 xz) { return texture2D(heightMap, ((xz + fieldSize * 0.5) + 0.5) / (fieldSize + 1.0)).r; }
 `;

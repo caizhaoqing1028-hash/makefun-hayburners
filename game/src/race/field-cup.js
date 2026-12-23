@@ -1,7 +1,7 @@
-// Three fields, one table of points. Each next grid is the last result turned upside down.
+// Every field once, one table of points. Each next grid is the last result turned upside down.
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
 
-export class ThreeFieldCup {
+export class FieldCup {
   constructor(tracks, drivers) {
     this.tracks = tracks;
     this.at = 0;

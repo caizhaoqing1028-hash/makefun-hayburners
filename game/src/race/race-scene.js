@@ -18,6 +18,7 @@ import { Water } from '../scene/water.js';
 import { farHills } from '../scene/far-hills.js';
 import { ItemModels } from '../scene/item-models.js';
 import { HelperModels } from '../scene/helper-models.js';
+import { FireLine } from '../scene/fire-line.js';
 import { ChaffAndFire } from '../scene/chaff-and-fire.js';
 import { TyreMarks } from '../scene/tyre-marks.js';
 import { RaceSpectacle } from '../scene/race-spectacle.js';
@@ -50,6 +51,8 @@ export class RaceScene {
     this.scene.add(this.crops.group, this.lanterns.group, this.water.group);
     this.items = new ItemModels(race, models.valley, models.karts, models.materials);
     this.helper = new HelperModels(race.helper, models.valley, models.materials);
+    this.fireLine = race.helper?.kind === 'moorfire' ? new FireLine(race.helper, this.maps, this.look) : null;
+    if (this.fireLine) this.scene.add(this.fireLine.group);
     this.fly = new ChaffAndFire(race.track);
     this.marks = new TyreMarks(race.track);
     this.scene.add(roadside.group, this.valley.group, this.items.group, this.helper.group, this.fly.group, this.marks.mesh);
@@ -112,6 +115,7 @@ export class RaceScene {
     this.crops.step(this.time);
     this.items.step(dt, this.time, this.fly);
     this.helper.step(dt, this.time, this.fly);
+    this.fireLine?.step(this.poses[this.focus], this.time);
     this.spectacle.step(dt, this.time, this.focus);
     this.fly.step(dt);
     this.#film(race.karts[this.focus], this.poses[this.focus], dt);
@@ -126,7 +130,7 @@ export class RaceScene {
     else if (this.view === 'chase') {
       this.chase.follow(seen, this.race.track, dt, this.time);
       this.rush += ((kart.rack.burning > 0 ? 1 : 0) - this.rush) * Math.min(1, dt * 7);
-      rush = this.rush;
+      rush = this.rush * (this.chase.stand === 'behind' ? 0.35 : 1);
     } else if (this.view === 'pass') this.roadside.pass(seen, dt);
     else if (this.view === 'home') this.view = this.roadside.home({ ...seen, side: kart.side }, dt) ? 'home' : 'circle';
     else this.roadside.circle(seen, this.race.track, dt);

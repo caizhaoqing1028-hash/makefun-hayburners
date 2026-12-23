@@ -2,8 +2,11 @@
 // opened looks like the hedge it hides in.
 import { CELL, CELLS } from '../growth/mow-field.js';
 import { FIELD } from '../track/track-shape.js';
+import { LOOKS } from '../scene/looks.js';
 
 const EVERY = 0.2; // seconds between redraws of the land
+const GREEN = { stand: '#22601e', cut: '#faf28a' };
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 export class MownMap {
   constructor(canvas, race, ghost = null) {
@@ -17,6 +20,7 @@ export class MownMap {
     this.image = this.pen.createImageData(FIELD, FIELD);
     this.wait = 0;
     const { track } = race;
+    this.paint = Object.fromEntries(Object.entries(LOOKS[track.plan.look].map ?? GREEN).map(([key, hex]) => [key, rgb(hex)]));
     let [x0, x1, z0, z1] = [1e9, -1e9, 1e9, -1e9];
     for (let i = 0; i < track.count; i++) {
       x0 = Math.min(x0, track.x[i]);
@@ -37,7 +41,8 @@ export class MownMap {
   }
 
   #paintLand() {
-    const { field } = this.race;
+    const { field, helper } = this.race;
+    const { stand, cut: mown, ash } = this.paint;
     const px = this.image.data;
     const step = 1 / CELL;
     for (let j = 0; j < FIELD; j++) {
@@ -54,13 +59,25 @@ export class MownMap {
           px[o + 3] = 0;
           continue;
         }
-        px[o] = 34 + 216 * cut;
-        px[o + 1] = 96 + 146 * cut;
-        px[o + 2] = 30 + 108 * cut;
+        const burnt = ash && cut > 0.5 && helper.isAsh(i + 0.5 - FIELD / 2, j + 0.5 - FIELD / 2);
+        for (let k = 0; k < 3; k++) px[o + k] = burnt ? ash[k] : stand[k] + (mown[k] - stand[k]) * cut;
         px[o + 3] = 255;
       }
     }
     this.pen.putImageData(this.image, 0, 0);
+  }
+
+  /** The heath fire, a bright line across the whole map. */
+  #drawFire(at) {
+    const { g, view, race } = this;
+    g.beginPath();
+    for (let z = view.z; z <= view.z + view.h; z += 4) g.lineTo(...at(Math.min(view.x + view.w, Math.max(view.x, race.helper.lineAt(z))), z));
+    g.lineJoin = 'round';
+    for (const [colour, wide] of [['rgba(60,20,10,0.85)', 11], [`rgb(${this.paint.fire})`, 6]]) {
+      g.strokeStyle = colour;
+      g.lineWidth = wide;
+      g.stroke();
+    }
   }
 
   draw(dt) {
@@ -92,6 +109,7 @@ export class MownMap {
     g.moveTo(...at(line.x, line.z));
     g.lineTo(...at(end.x, end.z));
     g.stroke();
+    if (this.paint.fire) this.#drawFire(at);
     if (this.ghost) {
       const p = this.ghost.at(race.clock);
       g.beginPath();

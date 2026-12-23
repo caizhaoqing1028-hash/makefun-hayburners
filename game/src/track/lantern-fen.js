@@ -6,7 +6,7 @@ export const lanternFen = {
   id: 'lantern-fen',
   name: 'Lantern Fen',
   time: 'blue hour',
-  hint: 'what you cut grows back',
+  hint: 'it all grows back',
   look: 'fen',
   laps: 3,
   helper: { kind: 'sprinklers', at: [0.14, 0.27, 0.41, 0.56, 0.7, 0.86] },

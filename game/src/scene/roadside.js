@@ -8,7 +8,9 @@ const EDGES = {
   rails: { post: [0.17, 1.4], rails: [0.5, 0.95], thick: [0.07, 0.17], sag: 0 },
   bales: { post: [0.13, 1.15], rails: [0.45, 0.85], thick: [0.035, 0.035], sag: 0 },
   rope: { post: [0.15, 1.15], rails: [0.42, 0.82], thick: [0.06, 0.06], sag: 0.13 },
+  stones: { courses: 3 }, // a dry wall of loose slabs
 };
+const SLAB = { long: 0.6, high: 0.27 };
 
 function bevelBox(w, h, d, cut) {
   const shape = new THREE.Shape();
@@ -21,6 +23,21 @@ function bevelBox(w, h, d, cut) {
   shape.lineTo(x, 0);
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: d - cut * 2, bevelEnabled: true, bevelSize: cut * 0.6, bevelThickness: cut, bevelSegments: 1 });
   geometry.translate(0, 0, -(d - cut * 2) / 2);
+  return geometry;
+}
+
+/** A field stone: a box with every corner knocked about. */
+function slab() {
+  const geometry = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+  const spots = geometry.attributes.position;
+  const dice = makeDice(12);
+  const corners = Array.from({ length: 8 }, () => [dice() - 0.5, dice() - 0.5, dice() - 0.5]);
+  for (let i = 0; i < spots.count; i++) {
+    const at = [spots.getX(i), spots.getY(i), spots.getZ(i)];
+    const off = corners[(at[0] > 0 ? 1 : 0) + (at[1] > 0 ? 2 : 0) + (at[2] > 0 ? 4 : 0)];
+    spots.setXYZ(i, ...at.map((v, k) => v + off[k] * 0.3));
+  }
+  geometry.computeVertexNormals();
   return geometry;
 }
 
@@ -50,6 +67,8 @@ export function buildRoadside(track, look, puffs, materials) {
   const stones = [];
   const posts = [];
   const rails = [];
+  const slabs = [];
+  const perches = []; // where a crow can sit when there are no posts
   const count = Math.round(track.length / KERB);
   for (const hand of [-1, 1]) {
     for (let i = 0; i < count; i++) {
@@ -102,6 +121,16 @@ export function buildRoadside(track, look, puffs, materials) {
         }
         last = { ...here, hedge: true };
         continue;
+      } else if (here && edge.courses) {
+        for (let c = 0; c < edge.courses; c++) {
+          for (let k = 0; k < step / SLAB.long; k++) {
+            const q = track.place(s + (k + (c % 2) * 0.5) * SLAB.long, hand * (mid.half + 2.6 + (dice() - 0.5) * 0.1));
+            if (track.wallAt(q.x, q.z) < 0.1) continue;
+            const shade = new THREE.Color(look.wall[Math.floor(dice() * look.wall.length)]).multiplyScalar((0.62 + 0.19 * c) * (0.85 + dice() * 0.3));
+            slabs.push({ x: q.x, y: q.y + 0.12 + c * SLAB.high * 0.94, z: q.z, heading: q.heading + (dice() - 0.5) * 0.3, roll: (dice() - 0.5) * 0.14, sx: 0.42 + dice() * 0.16 - c * 0.04, sy: SLAB.high * (0.95 + dice() * 0.35), sz: SLAB.long * (0.95 + dice() * 0.35), colour: shade });
+          }
+        }
+        perches.push({ x: here.x, y: here.y - 0.62, z: here.z, heading: here.heading });
       } else if (here) {
         posts.push({ x: here.x, y: here.y - 0.2, z: here.z, heading: here.heading, sy: 0.95 + dice() * 0.12 });
         if (last && !last.hedge) {
@@ -142,6 +171,7 @@ export function buildRoadside(track, look, puffs, materials) {
     }
   }
   if (posts.length) group.add(instanced(bevelBox(edge.post[0], edge.post[1], edge.post[0], 0.03), wood, posts));
+  if (slabs.length) group.add(instanced(slab(), new THREE.MeshStandardMaterial({ roughness: 0.95 }), slabs));
   if (rails.length) group.add(instanced(bevelBox(edge.thick[0], edge.thick[1], 2, 0.015), wood, rails));
   if (bales.length) {
     const block = bevelBox(0.72, 0.6, 1.16, 0.05);
@@ -151,5 +181,5 @@ export function buildRoadside(track, look, puffs, materials) {
     block.setAttribute('color', new THREE.BufferAttribute(shade, 3));
     group.add(instanced(block, materials.get('straw'), bales));
   }
-  return { group, posts };
+  return { group, posts: [...posts, ...perches] };
 }

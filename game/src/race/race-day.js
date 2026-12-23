@@ -1,6 +1,6 @@
-// What follows what: the front gate, a race or a cup of three, the finish board, and back.
+// What follows what: the front gate, a race or a cup of all four, the finish board, and back.
 import { TrackShape } from '../track/track-shape.js';
-import { ThreeFieldCup } from './three-field-cup.js';
+import { FieldCup } from './field-cup.js';
 import { Records } from './records.js';
 import { GhostShelf } from './ghost.js';
 import { FrontGate } from '../menus/front-gate.js';
@@ -77,7 +77,7 @@ export class RaceDay {
   startCup() {
     this.ears.wake();
     this.seed = 1 + Math.floor(Math.random() * 1e6);
-    this.cup = new ThreeFieldCup(this.tracks, this.#lineUp());
+    this.cup = new FieldCup(this.tracks, this.#lineUp());
     this.#go(this.cup.track.id, this.cup.grid);
   }
 

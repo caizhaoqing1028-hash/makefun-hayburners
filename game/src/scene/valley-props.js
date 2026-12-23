@@ -167,10 +167,12 @@ export class ValleyProps {
       if (clear < (wood.clear ?? 5) || (track.plan.scenery ?? []).some((s) => Math.hypot(s.x - x, s.z - z) < 9)) continue;
       const y = track.heightAt(x, z);
       const size = 0.8 + dice() * 0.6;
-      trunks.push({ x, y, z, heading: dice() * 6, size });
+      const turn = dice() * 6;
+      trunks.push({ x, y, z, heading: wood.kinds ? turn * 0.12 : turn, size });
       const poplar = dice() < (wood.poplars ?? 0.3);
       const tint = dice() * 0.5;
       const colour = wood.colours?.[Math.floor(dice() * wood.colours.length)];
+      if (wood.kinds) continue; // these have a model of their own
       if (poplar) {
         for (let k = 0; k < 5; k++) puffs.add(x, y + (2.2 + k * 1.5) * size, z, (1.25 - k * 0.17) * size, 1.35 * size, (1.25 - k * 0.17) * size, tint + k * 0.09, colour);
       } else {
@@ -182,7 +184,7 @@ export class ValleyProps {
       }
     }
     // The far treeline, on the hills beyond the map.
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < (wood.far ?? 260); i++) {
       const a = dice() * Math.PI * 2;
       const r = 195 + dice() ** 1.5 * 330;
       const x = Math.cos(a) * r;
@@ -191,7 +193,11 @@ export class ValleyProps {
       if (Math.max(Math.abs(x), Math.abs(z)) < 164) continue;
       puffs.add(x, farHeight(track, x, z) + size * 0.45, z, size, size * (0.6 + dice() * 0.3), size, dice() * 0.5);
     }
-    if (trunks.length) this.group.add(plantMany(this.parts.trunk, this.materials, trunks));
+    const kinds = wood.kinds ?? ['trunk'];
+    kinds.forEach((kind, k) => {
+      const spots = trunks.filter((_, i) => i % kinds.length === k);
+      if (spots.length) this.group.add(plantMany(this.parts[kind], this.materials, spots));
+    });
   }
 
   /** Arrow boards on the outside of every bend that needs lifting for. */

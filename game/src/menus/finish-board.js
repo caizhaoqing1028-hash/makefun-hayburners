@@ -1,14 +1,14 @@
 // After the line: from which place to which, time, laps, shortcuts found, and what everyone else did.
 import { clockText, ordinal } from '../hud/race-hud.js';
 import { drawHead } from './head-badges.js';
-import { POINTS } from '../race/three-field-cup.js';
+import { POINTS } from '../race/field-cup.js';
 
-/** Names the shortcuts already found and gives the clue to the rest: only gaps grow violet flowers. */
-function waysFound(gaps, found) {
+/** Names the shortcuts already found and gives the clue to the rest: what grows in the gaps and nowhere else. */
+function waysFound(gaps, found, clue = 'violet flowers') {
   const names = gaps.filter((_, i) => found[i]).map((gap) => `<b>${gap.name}</b>`);
   const left = gaps.length - names.length;
-  if (!names.length) return 'none yet, look by the violet flowers';
-  return names.join(' and ') + (left ? `, ${left} more by violet flowers` : '');
+  if (!names.length) return `none yet, look by the ${clue}`;
+  return names.join(' and ') + (left ? `, ${left} more by ${clue}` : '');
 }
 
 const big = (place) => `${place}<i>${ordinal(place)}</i>`;
@@ -38,7 +38,7 @@ export class FinishBoard {
           <div class="gap">${ghost ? `<dt>${won ? 'Ahead by' : 'Behind by'}</dt><dd>${Math.abs(lead).toFixed(2)} s</dd>` : ''}</div>
         </dl>
         <ul class="laps">${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">Lap ${i + 1}<b>${clockText(t)}</b></li>`).join('')}</ul>
-        <p class="ways">Shortcuts found: ${waysFound(race.track.gaps, found)}</p>
+        <p class="ways">Shortcuts found: ${waysFound(race.track.gaps, found, race.track.plan.clue)}</p>
         <ol class="table"></ol>
         <div class="go">${cup ? `<button class="next">${cup.last ? 'See the cup' : 'Next field'}</button>` : '<button class="again">Race again</button>'}<button class="leave">Leave</button></div>
       </section>`;
@@ -75,7 +75,7 @@ export class FinishBoard {
     const place = table.findIndex((row) => row.id === heroId) + 1;
     this.root.innerHTML = `
       <section class="board cup ${place === 1 ? 'won' : ''}">
-        <div class="headline"><b>${place}<i>${ordinal(place)}</i></b><span>${place === 1 ? 'The Three Field Cup is yours' : 'in the Three Field Cup'}</span></div>
+        <div class="headline"><b>${place}<i>${ordinal(place)}</i></b><span>${place === 1 ? 'The Four Field Cup is yours' : 'in the Four Field Cup'}</span></div>
         <ol class="table">${table.map((row, i) => `<li class="${row.id === heroId ? 'me' : ''}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${drivers.find((d) => d.id === row.id).name}</span><b>${row.points}</b></li>`).join('')}</ol>
         <div class="go"><button class="leave">Leave</button></div>
       </section>`;

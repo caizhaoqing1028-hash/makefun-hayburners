@@ -6,7 +6,7 @@ export const harvestMile = {
   id: 'harvest-mile',
   name: 'Harvest Mile',
   time: 'noon',
-  hint: 'follow the combine, then pass it',
+  hint: 'mind the combine',
   look: 'harvest',
   laps: 3,
   helper: { kind: 'combine', at: 0.3 },

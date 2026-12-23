@@ -124,6 +124,7 @@ export class KartSounds {
         gust({ from: 420, to: 3000, seconds: 0.45 + event.bales * 0.12, loud: 0.5, width: 0.7 });
         say({ from: 90, to: 210, seconds: 0.4, loud: 0.3, shape: 'sawtooth' });
         break;
+      case 'singe': gust({ from: 5200, to: 1500, seconds: 0.4, loud: 0.3 }); break;
       case 'cough': say({ from: 160, to: 70, seconds: 0.18, loud: 0.2, shape: 'square' }); break;
       case 'pickup': [79, 83, 86, 91].forEach((n, i) => pluck(n, i * 0.045, 0.4)); break;
       case 'use':
@@ -170,6 +171,16 @@ export class KartSounds {
     if (this.buzz > 0) return;
     this.buzz = 0.14;
     const me = race.karts[watched];
+    if (race.helper?.kind === 'moorfire') {
+      // The heath fire crackles and roars, louder and on the right side as it comes near.
+      const off = race.helper.lineAt(me.z) - me.x;
+      const loud = Math.max(0, 1 - Math.abs(off) / 48) ** 1.6;
+      const pan = Math.max(-1, Math.min(1, off / 20)) * -Math.cos(me.heading) * 0.8;
+      if (loud > 0.02) {
+        this.ears.rush({ from: 210, to: 150, seconds: 0.2, loud: 0.42 * loud, kind: 'lowpass', pan });
+        if (Math.random() < 0.65) this.ears.rush({ from: 3200 + Math.random() * 3000, to: 1500, seconds: 0.03 + Math.random() * 0.03, loud: 0.5 * loud * Math.random(), width: 3, pan });
+      }
+    }
     for (const thing of race.things) {
       const far = Math.hypot(thing.x - me.x, thing.z - me.z);
       if (far > 34 || thing.owner === me.id) continue;

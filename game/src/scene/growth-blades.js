@@ -124,7 +124,7 @@ export class GrowthBlades {
           ${MAP_WORDS}
           attribute vec4 shape; attribute vec2 lean; attribute vec2 square;
           uniform vec3 root, tip, dry, gapRoot, gapTip, gapFlower; uniform vec3 flowers[4]; uniform vec4 crowd[8]; uniform float ears, tall, reaped; uniform vec3 heart, reapedTip;
-          varying vec3 vBlade; varying float vUp;`)
+          varying vec3 vBlade; varying float vUp; varying float vHeat;`)
         .replace('#include <begin_vertex>', /* glsl */ `
           vec2 at = square + position.xz;
           vec2 spot = mapSpot(at);
@@ -136,6 +136,10 @@ export class GrowthBlades {
           float full = place.r * 1.6 * tall * (1.0 - beyond * reaped);
           float high = full * position.y * smoothstep(0.08, 0.95, grown + (hash21(at * 7.3) - 0.5) * 0.12);
           high = mix(max(high, 0.0), 0.0, step(-0.32, kerb) * step(kerb, 0.42) * (1.0 - wild));
+          // The heath fire: nothing stands behind it, and what is about to burn glows.
+          float toFire = at.x - fireLine(at.y);
+          high *= 1.0 - step(toFire, 0.0) * step(-1.6, toFire);
+          vHeat = exp(-max(0.0, toFire) * 0.42) * step(0.0, toFire);
           float up = shape.y;
           float turn = shape.z;
           vec2 face = vec2(cos(turn), sin(turn));
@@ -182,7 +186,7 @@ export class GrowthBlades {
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vBlade; varying float vUp; uniform vec3 through; uniform float glow;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vBlade; varying float vUp; varying float vHeat; uniform vec3 through; uniform float glow;')
         .replace('#include <color_fragment>', 'diffuseColor.rgb = vBlade;')
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
         .replace('#include <opaque_fragment>', /* glsl */ `
@@ -190,6 +194,7 @@ export class GrowthBlades {
           float against = pow(max(0.0, dot(-toEye, normalize((viewMatrix * vec4(through, 0.0)).xyz))), 3.0);
           outgoingLight += vBlade * against * vUp * 0.9;
           outgoingLight += vBlade * glow * vUp * vUp;
+          outgoingLight += vec3(1.0, 0.3, 0.05) * vHeat * (0.25 + 0.5 * vUp);
           #include <opaque_fragment>`);
     };
     return material;

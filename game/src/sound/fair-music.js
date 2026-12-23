@@ -1,5 +1,5 @@
-// Three tunes for three fields, written for this game: a jig, a reel and a slow waltz, played on
-// plucked strings with a stamped foot. The last lap is played faster.
+// Four tunes for four fields, written for this game: a jig, a reel, a slow waltz and a march in the
+// minor, played on plucked strings with a stamped foot. The last lap is played faster.
 const TUNES = {
   meadow: {
     beat: 0.19, // seconds a step
@@ -24,6 +24,14 @@ const TUNES = {
     lead: 'E4 - G4 B4 - E5 | D5 - B4 G4 - - | A4 - C5 E5 - D5 | B4 - - - - - | G4 - B4 D5 - G5 | F5# - D5 A4 - - | C5 - B4 A4 - G4 | F4# - - B3 - - | E5 - B4 G4 - B4 | C5 - E5 G5 - E5 | D5 - B4 G4 - A4 | B4 - - F4# - - | E4 G4 B4 E5 - G5 | F5# - E5 D5 - B4 | C5 B4 A4 F4# - D4# | E4 - - - - -',
     roots: 'E2 G2 A2 B2 G2 D3 A2 B2 E2 C3 G2 B2 E2 D3 A2 E2',
     minor: ['E2', 'A2', 'B2'],
+  },
+  moor: {
+    beat: 0.158,
+    bar: 8,
+    stamp: [0, 3, 6],
+    lead: 'A4 - E5 E5 D5 E5 C5 B4 | A4 B4 C5 A4 G4 E4 G4 - | A4 - E5 E5 G5 E5 D5 C5 | B4 D5 G4 B4 E4 - - - | A4 A4 C5 E5 A5 - G5 E5 | F5# - D5 F5# E5 C5 A4 - | G4 B4 D5 G5 F5# D5 B4 G4 | A4 E4 G4 B4 A4 - - - | A5 - A5 G5 E5 - G5 E5 | D5 E5 G5 E5 D5 B4 G4 - | C5 - E5 G5 C5 E5 D5 C5 | B4 G4 E4 G4 B4 - D5 - | A5 - A5 B5 A5 G5 E5 D5 | F5# D5 A4 D5 F5# - E5 D5 | G5 E5 D5 B4 G4 B4 D5 B4 | A4 C5 B4 G4 A4 - - -',
+    roots: 'A2 G2 A2 E2 A2 D3 G2 A2 A2 G2 C3 E2 A2 D3 G2 A2',
+    minor: ['A2', 'E2'],
   },
 };
 const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

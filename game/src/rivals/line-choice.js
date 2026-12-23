@@ -52,7 +52,7 @@ export class LineChoice {
     const there = track.place(here.along + reach);
     const best = track.racingLine[Math.floor((here.along + reach) / track.step) % track.count];
     const straight = Math.max(0, 1 - Math.abs(there.bend) * 45);
-    const wantsHay = temper.hunger * APPETITE[kart.rack.bales];
+    const wantsHay = temper.hunger * APPETITE[kart.rack.bales] * (race.helper?.worth?.(here.along) ?? 1);
     let pick = this.goal;
     let low = Infinity;
     for (let i = 0; i < LANES; i++) {

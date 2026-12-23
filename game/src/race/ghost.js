@@ -36,7 +36,8 @@ export class Ghost {
   /** Where it was at this second of its race. */
   at(clock) {
     const last = this.notes.length / 3 - 1;
-    const t = Math.min(last, Math.max(0, clock / NOTE));
+    // The last note was taken a few ticks short of the line, so it rolls on for one more.
+    const t = Math.min(last + 1, Math.max(0, clock / NOTE));
     const i = Math.min(last - 1, Math.floor(t));
     const of = (part) => {
       const a = this.notes[i * 3 + part];

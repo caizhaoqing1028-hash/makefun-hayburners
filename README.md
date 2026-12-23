@@ -27,8 +27,8 @@ fast, but it gives you nothing.
   and burns the longer for it. The same hay is the leader's speed and the leader's wall.
 - **The leader pays the drag, the chasers ride the lane.** That is the whole catch-up. No kart has a
   hidden top speed.
-- **Shortcuts are overgrown gaps in the hedge.** No sign points at them, but violet flowers grow
-  nowhere else. The first one through loses time and finds a wide deck hanging inside; from then on
+- **Shortcuts are overgrown gaps in the hedge.** No sign points at them, but the flowers in
+  them (violet in the valley, yellow gorse on the moor) grow nowhere else. The first one through loses time and finds a wide deck hanging inside; from then on
   the gap is open to everybody.
 - **A hit throws you round exactly once.** Your reel mows a crop circle while you go, and the hay is yours.
 
@@ -52,15 +52,20 @@ Runs in a desktop browser with nothing to install and no network:
 node serve.ts        # then open http://localhost:8080
 ```
 
-## Three fields, one cup
+## Four fields, one cup
 
 | Track | Light | What changes the growth by itself | Gaps to find |
 |---|---|---|---|
 | Long Meadow | late sun | a flock grazes across the road | 2 |
 | Harvest Mile | noon | a combine trundles round the lap and leaves a clean road behind it | 2 |
 | Lantern Fen | blue hour | sprinklers bring your lane back | 2 |
+| Cinder Moor | sundown | one line of heath fire walks across the whole map and leaves bare ash behind it | 2 |
 
-Race one field, all three for the cup, or take a **time trial**: nobody else on the road, so every lane
+On the moor the fire is also your match: **drive through it and every bale on the rack is lit at once.**
+In front of it is the last hay, behind it is only speed, and on the last lap it stands across the last
+straight. So the race is decided by who still has hay to burn when they get there.
+
+Race one field, all four for the cup, or take a **time trial**: nobody else on the road, so every lane
 is your own, and the ghost of your best race drives beside you.
 
 ## What you find in the hoops
@@ -84,8 +89,9 @@ from a seed, so a race can be run again exactly, in the browser or in a test. `s
 node --test tests/*.test.js
 ```
 
-The tests run whole races on all three tracks, let go of the first bale too early, on the word and
+The tests run whole races on all four tracks, let go of the first bale too early, on the word and
 too late, time every gap closed and open against the road,
+drive through the heath fire with a full rack and an empty one,
 measure both ways through the big bends, turn a struck kart round and check it comes out where it
 went in, run karts into dropped bales with and without fire, race a kart against its own ghost, and
 drive laps backwards to see that nobody is paid for it.

@@ -164,6 +164,9 @@ export class RaceSpectacle {
         this.#burst(kart.x - Math.sin(kart.facing) * 1.1, kart.y + 0.2, kart.z - Math.cos(kart.facing) * 1.1, [hay, '#fff0b8', '#ffb62e'], 14 + event.bales * 8, 4);
         if (mine) camera.jolt(0.25);
         break;
+      case 'singe':
+        for (let k = 0; k < 26; k++) this.fly.puff({ x: kart.x + (Math.random() - 0.5) * 1.6, y: kart.y + 0.3 + Math.random() * 0.8, z: kart.z + (Math.random() - 0.5) * 1.6, vx: Math.sin(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 5, vy: 1.5 + Math.random() * 4, vz: Math.cos(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 5, colour: pick(['#ff7a1c', '#ffb62e', '#ffd98a']), a: 1, size: 0.1 + Math.random() * 0.08, life: 0.7 + Math.random() * 0.5, fall: 4, glow: 1 });
+        break;
       case 'cough':
         for (let k = 0; k < 7; k++) this.fly.puff({ x: kart.x - Math.sin(kart.facing) * 1.2, y: kart.y + 0.75, z: kart.z - Math.cos(kart.facing) * 1.2, vx: Math.sin(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 2, vy: 1.4 + Math.random(), vz: Math.cos(kart.heading) * kart.speed * 0.6 + (Math.random() - 0.5) * 2, colour: '#3a3430', a: 0.55, size: 0.35, grow: 1.8, life: 0.7, fall: -1 });
         break;

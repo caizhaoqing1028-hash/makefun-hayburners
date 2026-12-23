@@ -63,6 +63,11 @@ export class RaceHud {
     if (event.kart !== race.hero) return;
     if (event.kind === 'stumble') this.say(event.from === race.hero ? 'Your own bale!' : `${race.karts[event.from].driver.name}'s bale!`, 1.3, 'ouch');
     if (event.kind === 'fed') this.say('Burnt a bale!', 1.1, 'got');
+    if (event.kind === 'burn' && event.fire) this.say('Through the fire!', 1.8, 'fire', event.bales === 1 ? 'your bale is lit' : `all ${event.bales} bales lit at once`);
+    if (event.kind === 'singe' && !this.singed) {
+      this.singed = true;
+      this.say('Through the fire!', 1.8, 'fire', 'but no bale on the rack to light');
+    }
     if (event.kind === 'struck') {
       const thrower = race.karts[event.from];
       this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.5, 'ouch');

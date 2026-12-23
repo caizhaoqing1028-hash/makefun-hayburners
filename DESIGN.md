@@ -88,6 +88,12 @@ answers most of them.
 3. **Lantern Fen**, blue hour: sprinklers swing over the road and grow the lane back. Gaps: The Eel
    Path, Heron Steps.
 
+4. **Cinder Moor**, sundown in the heather: one line of heath fire walks across the whole map, once a race,
+   as fast as the leader drives. In front of it is hay, behind it bare ash: quick, and nothing to mow.
+   Whoever drives through it has every bale on the rack lit at once, so the bend before the fire is
+   for filling the rack and not for burning it. On the last lap it stands across the last straight.
+   Gaps: Adder Gill, The Peat Cut.
+
 A **time trial** takes the seven others off the road. Lap 1 mows the line, laps 2 and 3 are driven on it,
 and the ghost of the best race so far runs alongside: one more lap, and I can be faster.
 
@@ -101,6 +107,8 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 | Goldfinch Row | +0.4 | -1.0 |
 | The Eel Path | +0.6 | -1.3 |
 | Heron Steps | +0.8 | -0.8 |
+| Adder Gill | +0.5 | -1.3 |
+| The Peat Cut | +0.7 | -1.6 |
 
 ## Where each criterion is proved
 

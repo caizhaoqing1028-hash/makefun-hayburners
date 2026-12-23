@@ -21,12 +21,15 @@ export function layGround(track, maps, look) {
     reaped: { value: look.reaped ? 1 : 0 },
     reapedLight: { value: new THREE.Color(look.reaped?.light ?? '#ffffff') },
     reapedDark: { value: new THREE.Color(look.reaped?.dark ?? '#ffffff') },
+    rows: { value: look.reaped?.wild ? 0 : 1 }, // hay is taken in rows, a moor is not
+    ashLight: { value: new THREE.Color(look.ash?.light ?? '#5a525a') },
+    ashDark: { value: new THREE.Color(look.ash?.dark ?? '#1b171a') },
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, maps.shared, paint);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLand = (modelMatrix * vec4(position, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${MAP_WORDS}\nvarying vec3 vLand; uniform vec3 root, tip, dry, cutLight, cutDark, soil, hayTint, reapedLight, reapedDark; uniform float reaped;`)
+      .replace('#include <common>', `#include <common>\n${MAP_WORDS}\nvarying vec3 vLand; uniform vec3 root, tip, dry, cutLight, cutDark, soil, hayTint, reapedLight, reapedDark, ashLight, ashDark; uniform float reaped, rows;`)
       .replace('#include <color_fragment>', /* glsl */ `
         vec2 spot = mapSpot(vLand.xz);
         float ragged = (noise21(vLand.xz * 5.0) - 0.5) * 0.28;
@@ -56,10 +59,21 @@ export function layGround(track, maps, look) {
         // Beyond the fences the harvest is in and the grass comes up in long stripes: the road is the crop still standing.
         float beyond = smoothstep(0.1, 0.9, (place.b * 255.0 - 128.0) / 12.0) * reaped * (1.0 - place.a);
         float row = smoothstep(-0.35, 0.35, sin((vLand.x * 0.42 + vLand.z * 0.91 + 2.5 * noise21(vLand.xz * 0.02)) * 0.85));
-        vec3 aftermath = mix(reapedDark, reapedLight, clamp(row * 0.55 + broad * 0.42 + (fine - 0.5) * 0.4 * near, 0.0, 1.0));
+        vec3 aftermath = mix(reapedDark, reapedLight, clamp(mix(broad, row, rows) * 0.55 + broad * 0.42 + (fine - 0.5) * 0.4 * near, 0.0, 1.0));
         land = mix(land, aftermath, beyond);
         land = mix(land, soil * (0.75 + 0.45 * fine), smoothstep(0.75, 0.1, abs(kerb)) * 0.85 * (1.0 - place.a));
-        diffuseColor.rgb = land;`);
+        // Behind the heath fire: ash, grey on the road and black beyond it, with embers that die down.
+        float behind = fireLine(vLand.z) - vLand.x + (noise21(vLand.xz * 0.9) - 0.5) * 1.7 + (fine - 0.5) * 0.8;
+        float ash = smoothstep(-0.2, 0.5, behind);
+        float offRoad = smoothstep(-0.2, 1.4, kerb) * (1.0 - place.a);
+        vec3 cinder = mix(ashLight, ashDark, clamp(offRoad * 0.75 + (broad - 0.35) * 0.55 + (fine - 0.5) * 0.7 * near, 0.0, 1.0));
+        land = mix(land, cinder, ash * (1.0 - 0.9 * stand * step(3.0, behind)));
+        float coal = noise21(vLand.xz * 3.1) * 0.55 + noise21(vLand.xz * 8.3 + 5.0) * 0.45;
+        // Embers glow in the cracks near the line; far away and long after they are only a dull red.
+        float ember = ash * smoothstep(0.62 + 0.2 * smoothstep(0.0, 14.0, behind), 0.95, coal) * (0.75 + 0.25 * sin(clock * 2.3 + coal * 40.0)) * exp(-max(0.0, behind) / 11.0) * (0.25 + 0.75 * near);
+        float warmth = exp(-abs(behind) / 1.7);
+        diffuseColor.rgb = land;`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += (vec3(1.0, 0.2, 0.02) * ember * 2.6 + vec3(1.0, 0.3, 0.05) * warmth * 0.5) * step(-9000.0, fireX);');
   };
   const land = new THREE.Mesh(geometry, material);
   land.receiveShadow = true;

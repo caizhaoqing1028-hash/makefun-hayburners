@@ -30,6 +30,7 @@ kbd { font: inherit; font-size: 0.85em; background: var(--cream); color: var(--i
 .call.got { color: var(--hay); }
 .call.tip { font-size: calc(var(--u) * 4.2); }
 .call.ouch { font-size: calc(var(--u) * 4.2); color: #ff8f7a; }
+.call.fire { font-size: calc(var(--u) * 5.2); color: #ffb03a; }
 .call.find { font-size: calc(var(--u) * 5.2); color: #e9b8ff; }
 .call small { display: block; margin-top: 0.25em; font: 600 calc(var(--u) * 2.15) Slab; color: var(--cream); -webkit-text-stroke-width: calc(var(--u) * 0.55); }
 .call.pop { animation: pop 0.28s cubic-bezier(0.2, 1.6, 0.5, 1); }
@@ -48,6 +49,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .field { display: grid; grid-template-columns: calc(var(--u) * 5.6) 1fr; column-gap: calc(var(--u) * 1.1); align-items: center; text-align: left; padding: calc(var(--u) * 0.7) calc(var(--u) * 1.5) calc(var(--u) * 0.7) calc(var(--u) * 1); border-radius: calc(var(--u) * 1); color: var(--cream); background: linear-gradient(100deg, #2f7d1c, #8ccf3f); box-shadow: 0 calc(var(--u) * 0.35) 0 rgba(20, 14, 4, 0.55); opacity: 0.82; transition: transform 0.12s, opacity 0.12s; }
 .field.harvest { background: linear-gradient(100deg, #b26a10, #f6c844); }
 .field.fen { background: linear-gradient(100deg, #1c2f74, #2ea48f); }
+.field.moor { background: linear-gradient(100deg, #6c2a86, #f0803a); }
 .field b { font: calc(var(--u) * 2.5) / 1.1 Fair; text-shadow: 0 0.06em 0 rgba(30, 18, 4, 0.55); }
 .field canvas { grid-row: 1 / 3; width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); display: block; }
 .field b { align-self: end; }

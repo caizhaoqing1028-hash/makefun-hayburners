@@ -59,6 +59,19 @@ const planks = (g, s, dice) => {
   }
 };
 
+const lichened = (g, s, dice) => {
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 900; i++) {
+    const r = 1 + dice() * dice() * 13;
+    const v = dice();
+    g.fillStyle = v < 0.45 ? `rgba(96,84,104,${0.05 + dice() * 0.16})` : v < 0.8 ? `rgba(255,246,236,${0.1 + dice() * 0.25})` : `rgba(206,196,120,${0.1 + dice() * 0.25})`;
+    g.beginPath();
+    g.ellipse(dice() * s, dice() * s, r, r * (0.5 + dice() * 0.5), dice() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+};
+
 /** A little light that comes from where you look, so a face under a straw hat is never lost. */
 export const eyeLight = { value: 0.3 };
 
@@ -95,6 +108,8 @@ export class ShedMaterials {
     cloth.repeat.set(7, 7);
     const wood = grain(256, planks);
     wood.repeat.set(1.3, 1.3);
+    const boulder = grain(256, lichened);
+    boulder.repeat.set(0.45, 0.45);
     const plain = (color, roughness = 0.7, metalness = 0, more = {}) => ({ color, roughness, metalness, ...more });
     this.recipes = {
       straw: { color: '#ffe9b0', map: straw, roughness: 0.9 },
@@ -125,6 +140,10 @@ export class ShedMaterials {
       slate: plain('#59626e', 0.6),
       limewash: plain('#e9dfca', 0.9),
       stone: plain('#a89f92', 0.9),
+      granite: { color: '#a297a6', map: boulder, roughness: 0.95 },
+      lichen: { color: '#8d8a4c', map: boulder, roughness: 1 },
+      needles: plain('#36584a', 0.95),
+      pinebark: { color: '#a8664a', map: wood, roughness: 0.95 },
       windowpane: plain('#27384a', 0.12, 0.4),
       sailcloth: plain('#fbf3e2', 0.9, 0, { side: THREE.DoubleSide }),
       barnred: { color: '#b3321f', map: wood, roughness: 0.85 },

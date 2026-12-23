@@ -50,7 +50,7 @@ export class FrontGate {
         <div class="crows">${drivers.map((d) => `<button data-crow="${d.id}" title="${d.name}" style="--paint:${d.paint}"><canvas width="128" height="128"></canvas></button>`).join('')}</div>
         <div class="about"></div>
         <div class="rivals">${RIVALS.map(([name], i) => `<button data-rivals="${i}">${name}</button>`).join('')}</div>
-        <div class="go"><button class="race">Race</button><button class="cup">Three Field Cup</button></div>
+        <div class="go"><button class="race">Race</button><button class="cup">Four Field Cup</button></div>
       </section>`;
     root.querySelectorAll('.field canvas').forEach((canvas, i) => drawRoad(canvas, tracks[i]));
     root.querySelectorAll('.crows canvas').forEach((canvas, i) => drawHead(canvas, drivers[i]));

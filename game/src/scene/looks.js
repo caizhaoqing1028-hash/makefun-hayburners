@@ -1,4 +1,4 @@
-// Three times of day, three crops. Every colour the scene uses for land and light is here.
+// Four times of day, four crops. Every colour the scene uses for land and light is here.
 export const LOOKS = {
   // Late sun on a green valley.
   meadow: {
@@ -77,5 +77,34 @@ export const LOOKS = {
     exposure: 1.16,
     eyeLight: 0.14,
     bloom: [0.3, 1.0],
+  },
+  // Sundown on the heather, with the heath on fire.
+  moor: {
+    sky: { top: '#2b2378', middle: '#c9557c', low: '#ffa552', sun: '#ffb870', cloud: '#94508c' },
+    dust: '#c0a0ae',
+    sun: { colour: '#ffb27a', strength: 4.8, height: 15, bearing: 258, rays: 0.45 },
+    fill: { sky: '#a48cf0', ground: '#6e4060', strength: 1.2 },
+    haze: { colour: '#cf7c84', near: 100, far: 640 },
+    growth: { root: '#2a2414', tip: '#a23aa8', dry: '#e27cca', gapRoot: '#39401a', gapTip: '#98a23c', ears: 0.7 },
+    cut: { light: '#ecca94', dark: '#b98f60' },
+    hay: '#f2a8de',
+    soil: '#4c362e',
+    ash: { light: '#6f656f', dark: '#171316' },
+    smoke: '#5c4660',
+    flowers: ['#ffffff', '#ffdcf5', '#ffc4ea', '#fff2c4'],
+    gapFlower: '#ffd21f',
+    reaped: { light: '#d8a24a', dark: '#7a6a34', short: 0.55, wild: true },
+    kerb: ['#fff7e8', '#10a89f'],
+    edge: 'stones',
+    wall: ['#a89cae', '#bdb0b8', '#8f8698', '#c4b8a4', '#9a9a7a'],
+    leaf: ['#2c4038', '#5a7048'],
+    map: { stand: '#9a3fa4', cut: '#ffe2a8', ash: '#4a3f48', fire: '#ff7a1c' },
+    quilt: ['#83437f', '#5c305f', '#8c5a3c', '#54502c', '#9d5c8c', '#3d2a3c'],
+    hedge: '#2c202c',
+    water: { deep: '#2a2a5c', shallow: '#7a5a8c' },
+    mirror: 0.36,
+    exposure: 1.0,
+    eyeLight: 0.3,
+    bloom: [0.26, 1.0],
   },
 };
