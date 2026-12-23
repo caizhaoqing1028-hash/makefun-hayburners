@@ -70,7 +70,7 @@ export class RaceHud {
     }
     if (event.kind === 'struck') {
       const thrower = race.karts[event.from];
-      this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.5, 'ouch');
+      this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.6, 'ouch rule', this.#afterAHit(race.karts[race.hero]));
     }
     if (event.kind === 'cough' && event.early) this.say('Too early!', 1.1, 'ouch');
     else if (event.kind === 'cough' && !this.told) {
@@ -79,6 +79,15 @@ export class RaceHud {
     }
     if (event.kind === 'lap') this.#lap(event.lap);
     if (event.kind === 'found') this.#found(race.track.gaps[event.gap]);
+  }
+
+  /** Said once a race: a hit is one loop, no more, and growth that stood in the way is hay on your rack. */
+  #afterAHit(kart) {
+    if (this.looped) return '';
+    this.looped = true;
+    const ring = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [kart.x + 2.6 * Math.sin(i * 0.785), kart.z + 2.6 * Math.cos(i * 0.785)]);
+    const standing = ring.filter(([x, z]) => !this.race.field.isCut(x, z)).length;
+    return standing > 4 ? 'one loop, and the hay is yours' : 'one loop, then nothing can touch you';
   }
 
   #lap(lap) {
@@ -116,7 +125,7 @@ export class RaceHud {
     const kart = race.karts[race.hero];
     if (race.clock < 0) {
       const n = Math.ceil(-race.clock);
-      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', n === 3 ? 'hold Space, let go on Mow!' : ''));
+      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', n > 1 ? 'hold Space, let go on Mow!' : ''));
     } else if (race.clock < 1) this.#set('count', 0, () => this.say('Mow!', 1, 'count'));
     this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1] && this.camera?.stand !== 'behind', (on) => this.keys.classList.toggle('show', on));
     this.#set('lap', Math.min(kart.laps.done + 1, race.lapsToRun), (v) => {
