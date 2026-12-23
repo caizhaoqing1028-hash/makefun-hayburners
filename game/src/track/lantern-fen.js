@@ -20,8 +20,8 @@ export const lanternFen = {
   ],
   humps: [{ at: 0.462, high: 1.3, long: 16 }],
   gaps: [
-    { name: 'The Eel Path', width: 6, path: [[30, -52], [12, -52], [-5, -42], [-13, -26], [-12, -8], [2, 13]] },
-    { name: 'Heron Steps', width: 6, path: [[-70, 63], [-92, 57], [-112, 44], [-124, 26], [-131, 14]] },
+    { name: 'The Eel Path', saves: 1.3, width: 6, path: [[30, -52], [12, -52], [-5, -42], [-13, -26], [-12, -8], [2, 13]] },
+    { name: 'Heron Steps', saves: 0.8, width: 6, path: [[-70, 63], [-92, 57], [-112, 44], [-124, 26], [-131, 14]] },
   ],
   pickups: [
     { along: 0.09, sides: [-4.5, 0, 4.5] },

@@ -56,10 +56,10 @@ export class ChaseCamera {
     this.sway = ease(this.sway, kart.lean * -1.25, 4, dt);
     const fire = kart.rack.burning > 0 ? 1 : 0;
     for (const part of Object.keys(this.at)) this.at[part] = ease(this.at[part], stand[part], kart.looping ? 7 : 5, dt);
-    this.burst = ease(this.burst, kart.speed * 0.012 + fire * 0.9, fire ? 7 : 3, dt);
+    this.burst = ease(this.burst, kart.speed * 0.012 + fire * 0.35, fire ? 7 : 3, dt);
     const back = this.at.back + this.burst;
     this.y = ease(this.y, kart.y, kart.air ? 9 : 14, dt);
-    this.camera.fov = ease(this.camera.fov, 58 + kart.speed * 0.25 + fire * 12, 5, dt);
+    this.camera.fov = ease(this.camera.fov, 58 + kart.speed * 0.25 + fire * 7, 5, dt);
     this.shake = Math.max(0, this.shake - dt * 2.6);
     const fx = Math.sin(this.heading);
     const fz = Math.cos(this.heading);

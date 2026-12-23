@@ -66,7 +66,7 @@ export class RoadsideCamera {
       const p = this.track.place(kart.laps.along + (rival ? 9.6 : 10), kart.side + hand * (rival ? Math.max(2.3, Math.abs(rival.side - kart.side) * 0.7 + 0.4) : 2.8));
       this.spot = new THREE.Vector3(p.x, p.y + (rival ? 3.1 : 2.4), p.z); // high enough to see the chequers under the wheels
       this.look.copy(this.#winner(kart));
-      this.camera.fov = 60;
+      this.camera.fov = 49; // close enough for the winner and his fire to fill half the picture
       this.shifted = { x: this.shift.x + (rival ? 0.035 : 0), y: this.shift.y };
       this.age = 0;
       this.far = Infinity;
@@ -83,8 +83,8 @@ export class RoadsideCamera {
 
   /** Where to look at the line: at the winner, or between him and the kart on his tail. */
   #winner(kart) {
-    const at = new THREE.Vector3(kart.x, kart.y + 1.5, kart.z);
-    if (this.rival) at.lerp(new THREE.Vector3(this.rival.x, this.rival.y + 1.5, this.rival.z), 0.4);
+    const at = new THREE.Vector3(kart.x, kart.y + 1.2, kart.z);
+    if (this.rival) at.lerp(new THREE.Vector3(this.rival.x, this.rival.y + 1.2, this.rival.z), 0.26);
     return at;
   }
 

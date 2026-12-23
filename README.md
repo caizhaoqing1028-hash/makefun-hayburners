@@ -70,6 +70,10 @@ lanterns, slate with embers in the cracks. They always hang in the same places a
 who is where and how many seconds back, what everybody holds, how fast the ground under you is, how
 much hay is left to burn, and which gaps nobody has opened yet.
 
+The choice itself is written on the road: on the first lap, and again on the way home, one board hangs
+over the cut lane (**+16 km/h**) and one over the growth that still stands (**+ hay**). In a drift the
+bales that would burn light up one by one, so you see what letting go is worth.
+
 Race one field, all four for the cup, or take a **time trial**: nobody else on the road, so every lane
 is your own, and the ghost of your best race drives beside you.
 

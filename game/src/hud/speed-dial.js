@@ -1,8 +1,7 @@
-// How fast the kart goes, and why: standing growth holds it back but fills the rack, a cut lane lets
-// it run, and burning hay takes it past both. The scale wears the colours of the land.
+// How fast the kart goes. The scale wears the colours of the land: as far as standing growth lets it
+// run, as far as a cut lane does, and past both the red that only burning hay reaches.
 import { TOP_SPEED, speedThrough } from '../karts/steer-and-drift.js';
 import { ROAD_GROWTH } from '../growth/mow-field.js';
-import { RACK_SIZE } from '../growth/hay-rack.js';
 
 const KMH = 3.6;
 const FULL = 140;
@@ -15,7 +14,6 @@ export class SpeedDial {
     this.root = root;
     this.g = root.querySelector('.scale').getContext('2d');
     this.number = root.querySelector('b');
-    this.why = root.querySelector('span');
     const slow = TOP_SPEED * speedThrough(ROAD_GROWTH) * KMH;
     this.zones = [[0, slow, paint.stand], [slow, TOP_SPEED * KMH, paint.cut], [TOP_SPEED * KMH, FULL, paint.burn ?? '#ff7a1c']];
     this.kmh = 0;
@@ -26,22 +24,9 @@ export class SpeedDial {
     const now = Math.round(this.kmh);
     if (now !== this.shown) this.#needle(now);
     this.shown = now;
-    const why = this.#reason(kart);
-    if (why !== this.told) {
-      this.why.textContent = why;
-      this.root.classList.toggle('hot', kart.rack.burning > 0);
-    }
-    this.told = why;
-  }
-
-  #reason(kart) {
-    if (kart.spin.busy) return 'one loop';
-    if (Math.abs(kart.speed) < 1) return 'standing still';
-    if (kart.rack.burning > 0) return 'burning hay';
-    if (kart.air) return 'in the air';
-    if (kart.thick > ROAD_GROWTH * 1.3) return 'wild growth';
-    if (kart.mowing > 0.3) return kart.rack.bales < RACK_SIZE ? 'mowing: + hay' : 'rack full: burn it';
-    return 'cut lane: fast';
+    const hot = kart.rack.burning > 0;
+    if (hot !== this.hot) this.root.classList.toggle('hot', hot);
+    this.hot = hot;
   }
 
   #needle(kmh) {

@@ -135,7 +135,8 @@ export class ItemModels {
     swarm.gone = (swarm.gone ?? 0) + dt;
     swarm.bees.forEach((bee, i) => {
       const a = i * 2.4 + swarm.gone * 2.2;
-      const r = 0.6 + swarm.gone * (2.4 + (i % 3) * 0.9);
+      const r = 1 + swarm.gone * (5 + (i % 3) * 1.1);
+      bee.visible = i < 5; // a few are enough to say who did it, and the ring stays in sight
       bee.position.set(Math.cos(a) * r, Math.sin(clock * 9 + i) * 0.2 + swarm.gone * 1.1, Math.sin(a) * r);
       bee.rotation.y = -a;
       bee.scale.setScalar(1.35 * Math.max(0.01, Math.min(1, (SCATTER_SECONDS - swarm.gone) * 3)));

@@ -1,5 +1,5 @@
 // How the race went, drawn as lines: everybody's place on the grid and after every lap.
-// The lines run into the rows of the result table; the player's is thick and lies on top.
+// The lines run into the rows of the result table; the player's is thick and lies on top, the others are faint.
 const WIDE = 176;
 const ROW = 20; // one row of the table
 const EDGE = 11;
@@ -25,8 +25,8 @@ export function drawLapChart(race) {
   const rivals = race.karts.filter((kart) => kart.id !== mine);
   return `<svg class="chart" viewBox="0 0 ${WIDE} ${ROW * race.karts.length}">
     ${columns.map((_, c) => `<path class="post" d="M${x(c)} 4V${ROW * race.karts.length - 4}"/>`).join('')}
-    ${rivals.map((kart) => `<path d="${line(kart.id)}" stroke="${kart.driver.paint}"/>`).join('')}
+    ${rivals.map((kart) => `<path class="rival" d="${line(kart.id)}" stroke="${kart.driver.paint}"/>`).join('')}
     <path class="rim" d="${line(mine)}"/><path class="mine" d="${line(mine)}" stroke="${race.karts[mine].driver.paint}"/>
-    ${columns.map((_, c) => `<circle cx="${x(c)}" cy="${y(c, mine)}" r="6.4" fill="${race.karts[mine].driver.paint}"/>`).join('')}
+    ${columns.map((_, c) => `<circle cx="${x(c)}" cy="${y(c, mine)}" r="7.6" fill="${race.karts[mine].driver.paint}"/>`).join('')}
   </svg>`;
 }

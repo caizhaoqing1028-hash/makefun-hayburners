@@ -17,6 +17,7 @@ for (const track of TRACKS) {
       assert.ok(closed > road + 0.25, 'the first through should lose time');
       assert.ok(open < road - 0.5, 'an open gap should be worth finding');
       assert.ok(open > road - 3, 'a gap must not make the road pointless');
+      assert.ok(Math.abs(road - open - gap.saves) < 0.1, `the seconds the game promises are the seconds measured, ${(road - open).toFixed(2)}`);
     });
   }
 }

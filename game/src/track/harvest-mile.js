@@ -20,8 +20,8 @@ export const harvestMile = {
   ],
   humps: [{ at: 0.485, high: 1.6, long: 18 }],
   gaps: [
-    { name: 'Miller\'s Cut', width: 6, path: [[-72, 6], [-28, -6], [10, -8], [32, -20]] },
-    { name: 'Goldfinch Row', width: 6.5, path: [[-90, -49], [-102, -62], [-99, -88], [-84, -110], [-56, -126], [-40, -130]] },
+    { name: 'Miller\'s Cut', saves: 0.9, width: 6, path: [[-72, 6], [-28, -6], [10, -8], [32, -20]] },
+    { name: 'Goldfinch Row', saves: 1.0, width: 6.5, path: [[-90, -49], [-102, -62], [-99, -88], [-84, -110], [-56, -126], [-40, -130]] },
   ],
   pickups: [
     { along: 0.1, sides: [-5, 0, 5] },

@@ -78,6 +78,7 @@ export class KartModel {
     });
     this.squash = 0;
     this.squashSpeed = 0;
+    this.slide = 0;
     this.reach = 0; // how far the reel's ends are out
     this.nod = 0;
     this.lastSpeed = 0;
@@ -112,7 +113,8 @@ export class KartModel {
     if (kart.air) goal.set(0, 1, 0);
     this.up.lerp(goal, 1 - Math.exp(-(kart.air ? 2 : 12) * dt)).normalize();
     this.tilt.setFromUnitVectors(new THREE.Vector3(0, 1, 0), this.up);
-    root.quaternion.copy(this.tilt).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), pose.facing));
+    this.slide = ease(this.slide, kart.drift ? kart.lean * 0.3 : 0, 9, dt); // a drift is drawn a little bolder than it is
+    root.quaternion.copy(this.tilt).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), pose.facing - this.slide));
 
     // Springs: landing squashes, throttle lifts the nose, bends roll the body outwards.
     this.squashSpeed += (-this.squash * 210 - this.squashSpeed * 13) * dt;

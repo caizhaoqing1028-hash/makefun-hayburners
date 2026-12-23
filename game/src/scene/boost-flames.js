@@ -113,7 +113,7 @@ export class BoostFlames {
     mouths.forEach((m, k) => {
       const i = kart * 2 + k;
       a.mouth.setXYZ(i, m.x, m.y, m.z);
-      a.jet.setXYZW(i, way.x * long, way.y * long, way.z * long, 0.2 + long * 0.21);
+      a.jet.setXYZW(i, way.x * long, way.y * long, way.z * long, 0.2 + long * 0.22);
       a.core.setXYZ(i, core.r, core.g, core.b);
       a.body.setXYZ(i, body.r, body.g, body.b);
       a.edge.setXYZ(i, edge.r, edge.g, edge.b);

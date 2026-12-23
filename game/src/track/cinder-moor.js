@@ -20,8 +20,8 @@ export const cinderMoor = {
   ],
   humps: [{ at: 0.62, high: 1.5, long: 17 }],
   gaps: [
-    { name: 'Adder Gill', width: 6, path: [[-140, 41], [-109, 18], [-83, 2], [-54, 10]] },
-    { name: 'The Peat Cut', width: 6, path: [[12, -28], [8, -52], [-5, -74], [4, -98], [10, -126]] },
+    { name: 'Adder Gill', saves: 1.3, width: 6, path: [[-140, 41], [-109, 18], [-83, 2], [-54, 10]] },
+    { name: 'The Peat Cut', saves: 1.6, width: 6, path: [[12, -28], [8, -52], [-5, -74], [4, -98], [10, -126]] },
   ],
   pickups: [
     { along: 0.08, sides: [-4.5, 0, 4.5] },
@@ -29,7 +29,7 @@ export const cinderMoor = {
     { along: 0.4, sides: [-3.8, 0, 3.8] },
     { along: 0.56, sides: [-4, 4] },
     { along: 0.7, sides: [-4, 0, 4] },
-    { along: 0.925, sides: [-4, 0, 4] },
+    { along: 0.86, sides: [-4, 0, 4] },
   ],
   clue: 'yellow gorse', // what grows in the gaps and nowhere else
   over: [{ what: 'viaduct', at: 0.097 }],

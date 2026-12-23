@@ -20,8 +20,8 @@ export const longMeadow = {
   ],
   humps: [{ at: 0.604, high: 1.5, long: 17 }],
   gaps: [
-    { name: 'Rabbit Run', width: 6.5, path: [[36, 22], [29, 56], [40, 84], [56, 104], [58, 120], [42, 127]] },
-    { name: 'Old Gate', width: 6, path: [[-40, 58], [-72, 40], [-100, 6]] },
+    { name: 'Rabbit Run', saves: 1.6, width: 6.5, path: [[36, 22], [29, 56], [40, 84], [56, 104], [58, 120], [42, 127]] },
+    { name: 'Old Gate', saves: 1.3, width: 6, path: [[-40, 58], [-72, 40], [-100, 6]] },
   ],
   // Rows of hoops: share of the lap, and metres right of the centre line.
   pickups: [

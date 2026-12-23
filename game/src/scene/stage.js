@@ -12,7 +12,7 @@ const STREAKS = {
       float r = length(off * vec2(1.25, 1.0));
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       if (rush > 0.01) {
-        float pull = rush * smoothstep(0.2, 0.75, r) * 0.07;
+        float pull = rush * smoothstep(0.34, 0.95, r) * 0.05; // the rim flies by, the karts ahead stay sharp
         vec3 sum = c;
         for (int i = 1; i < 9; i++) sum += texture2D(tDiffuse, vUv - off * pull * float(i) / 8.0).rgb;
         c = sum / 9.0;

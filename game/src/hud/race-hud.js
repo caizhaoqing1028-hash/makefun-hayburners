@@ -5,13 +5,13 @@ import { drawItemIcon } from './item-icons.js';
 import { HayMeter } from './hay-meter.js';
 import { RunningOrder } from './running-order.js';
 import { SpeedDial } from './speed-dial.js';
-import { HayLoop } from './hay-loop.js';
 import { driftStep } from '../growth/hay-rack.js';
-import { RoadTags } from './road-tags.js';
+import { RoadTags, GAIN } from './road-tags.js';
 import { hangSigns } from './land-signs.js';
 
 const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
 const ENDINGS = ['th', 'st', 'nd', 'rd'];
+const RULE = 'What you cut\nstays cut!';
 const HINTS = [-1.05, 6]; // the keys are shown from the moment the camera is behind the kart
 export const ordinal = (n) => ENDINGS[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? 'th';
 export const clockText = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
@@ -31,11 +31,10 @@ export class RaceHud {
       <ol class="order"></ol>
       <div class="chart-board sign"><b>${plan.name}</b><canvas class="map" width="440" height="400"></canvas><p>${plan.gaps.map(() => '<i>?</i>').join('')}<span>shortcuts</span></p></div>
       <div class="place"><b></b><i></i></div>
-      <div class="dial sign"><canvas class="scale" width="260" height="190"></canvas><b></b><span></span></div>
+      <div class="dial sign"><canvas class="scale" width="260" height="190"></canvas><b></b><span>km/h</span></div>
       <div class="rack sign"><canvas class="hay" width="230" height="158"></canvas><p class="burn"></p><p><kbd>Q</kbd>drop it</p></div>
       <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
       <div class="call"></div>
-      <div class="loop"></div>
       <div class="keys sign"><span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span></div>`;
     this.lap = root.querySelector('.lap b');
     this.laps = root.querySelector('.lap i');
@@ -50,7 +49,6 @@ export class RaceHud {
     this.hay = new HayMeter(root.querySelector('.hay'));
     this.dial = new SpeedDial(root.querySelector('.dial'), mapColours(plan.look));
     this.order = this.alone ? null : new RunningOrder(root.querySelector('.order'), race);
-    this.loop = new HayLoop(root.querySelector('.loop'));
     this.tags = this.alone ? null : new RoadTags(root, race);
     this.burn = root.querySelector('.burn');
     this.watch = root.querySelector('.watch b');
@@ -114,8 +112,8 @@ export class RaceHud {
       this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.6, 'ouch rule', this.#afterAHit(race.karts[race.hero]));
     }
     if (event.kind === 'cough' && event.early) this.say('Too early!', 1.1, 'ouch');
-    else if (event.kind === 'cough' && !this.told) {
-      this.told = true;
+    else if (event.kind === 'cough' && !this.empty) {
+      this.empty = true;
       this.say('No hay left: mow some', 2, 'tip');
     }
     if (event.kind === 'lap') this.#lap(event.lap);
@@ -167,21 +165,31 @@ export class RaceHud {
     const { gap, place, cut } = this.way;
     this.way = null;
     const now = kart.laps.place;
-    if (now < place) this.say(`Shortcut: ${place}${ordinal(place)} to ${now}${ordinal(now)}!`, 2.4, 'find rule', cut ? `${gap.name}, mown by you` : `by way of ${gap.name}`);
+    const worth = `${gap.name}${cut ? ' is open: it' : ''} saves ${gap.saves.toFixed(1)} s`;
+    if (now < place) this.say(`Shortcut: ${place}${ordinal(place)} to ${now}${ordinal(now)}!`, 2.4, 'find rule', worth);
+    else if (cut) this.say('Shortcut open!', 2.4, 'find rule', worth);
   }
 
-  /** Once a race, when you have left the lane for a second and cut beside it: what that is worth. */
+  /** The one rule of the game. Said on the first lap while you cut a line of your own, three times at the most;
+   *  and on the last lap, twice at the most, when you are back on a lane that you cut yourself. */
   #ownLine(kart, dt) {
-    if (this.lined || this.alone) return;
-    const { field, track } = this.race;
-    const [across, along] = [Math.cos(kart.heading), Math.sin(kart.heading)];
-    const laneBeside = [-4, -3, 3, 4].some((m) => field.isCut(kart.x - across * m, kart.z + along * m));
-    const now = kart.drift && kart.mowing > 0.3 && laneBeside;
-    this.cutting = Math.max(0, (this.cutting ?? 0) + (now ? dt : -dt));
-    this.earned ||= this.cutting >= 0.8; // earned while other news was up: it waits for its turn
-    if (!now || !this.earned || this.calling > 0) return;
-    this.lined = true;
-    this.say('Your own line!', 2.4, 'got rule', track.plan.helper.kind === 'sprinklers' ? 'it stays cut until water brings it back' : 'what you cut stays cut');
+    if (this.alone) return;
+    const { race } = this;
+    const { done, along } = kart.laps;
+    const last = done === race.lapsToRun - 1;
+    this.mine ??= new Map(); // every metre of road you have cut, and on which lap
+    const here = `${Math.round(kart.x)} ${Math.round(kart.z)}`;
+    const since = this.mine.get(here);
+    if (kart.mowing > 0.3 && kart.gap < 0 && !last) this.mine.set(here, done + 1);
+    const now = last ? since && race.field.isCut(kart.x, kart.z) : done === 0 && kart.drift && kart.mowing > 0.3;
+    this.earned = now ? (this.earned ?? 0) + dt : Math.max(0, (this.earned ?? 0) - dt);
+    const turns = last ? 1 + (along > race.track.length * 0.6) : 3;
+    this.told = this.told?.lap === done ? this.told : { lap: done, times: 0, at: -9 };
+    if (!now || this.earned < (last ? 0.35 : 0.6) || this.calling > 0 || this.told.times >= turns || race.clock - this.told.at < 7) return;
+    this.told.times += 1;
+    this.told.at = race.clock;
+    const water = race.track.plan.helper.kind === 'sprinklers';
+    this.say(RULE, 2.4, 'law', last ? `your lane from lap ${since}: +${GAIN} km/h` : water ? 'until water brings it back' : `next lap this lane is ${GAIN} km/h faster`);
   }
 
   /** When the moor's fire first stands across the road ahead, and when it waits before the line on the last lap: what it is good for. */
@@ -194,8 +202,7 @@ export class RaceHud {
     if (last ? this.lastFire : this.firstFire) return;
     this.firstFire = true;
     this.lastFire = last;
-    const worth = kart.rack.bales ? 'all the hay you mowed, one big boost' : 'mow some hay to burn in it';
-    this.say(last ? 'One last fire!' : 'Fire ahead!', 2.4, 'fire rule', worth);
+    this.say(last ? 'One last fire!' : 'Fire ahead!', 2.4, 'fire rule', 'all the hay you mowed, one big boost');
   }
 
   draw(dt) {
@@ -240,11 +247,12 @@ export class RaceHud {
     this.#ownLine(kart, dt);
     this.#fireAhead(kart);
     this.map.draw(dt);
-    this.loop.draw(kart);
-    // Shown all through the first lap, and again when it counts most: on the way home.
+    // Shown all through the first lap, and again when it counts most: on the way home. Never while a
+    // headline says the same in its own words.
     const { done, along } = kart.laps;
     const choosing = done === 0 ? race.clock > 4 : done === race.lapsToRun - 1 && along > race.track.length * 0.6;
-    if (this.scene) this.tags?.draw(this.scene.camera, dt, choosing);
+    if (this.scene) this.tags?.draw(this.scene.camera, dt, choosing && !this.call.matches('.rule, .law'));
+    this.#set('waiting', race.clock < 0, (on) => this.root.classList.toggle('waiting', on));
     if (this.calling > 0) {
       this.calling -= dt;
       if (this.calling <= 0) this.call.className = 'call';

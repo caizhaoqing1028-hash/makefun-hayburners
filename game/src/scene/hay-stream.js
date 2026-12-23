@@ -44,7 +44,8 @@ export class HayStream {
           float luck = fract(seat.w * 37.7);
           // From the reel, past both shoulders, onto the rack.
           float hand = sign(seat.z) * (0.42 + 0.3 * abs(seat.z));
-          vec3 at = vec3(hand * mix(1.0, 0.55, way), mix(0.42, 0.98, way) + 2.7 * way * (1.0 - way), mix(1.14, -0.9, way));
+          float middle = 4.0 * way * (1.0 - way);
+          vec3 at = vec3(hand * (mix(1.0, 0.55, way) + 0.85 * middle), mix(0.42, 0.98, way) + 0.5 * middle, mix(1.14, -0.9, way));
           at += 0.09 * sin(vec3(1.0, 1.7, 2.3) * (seat.w * 90.0 + clock * 4.0));
           float a = luck * 6.28 + way * 11.0;
           float b = seat.y * 6.28 + way * 7.0;
