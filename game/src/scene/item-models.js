@@ -4,7 +4,9 @@ import * as THREE from '../../vendor/three.min.js';
 export const ITEM_COLOURS = { roller: '#ffb01f', bramble: '#ff3d9a', bees: '#ffe11a', rain: '#3aa0ff', deck: '#ff4a26' };
 const SCATTER_SECONDS = 1.4;
 const BALE_ON_ROAD = 2.15; // times its size on the rack, so it reads from three lanes away
-const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['jar', 1.05], rain: ['cloud', 0.3], deck: ['deckarm', 0.5] };
+const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['bee', 2.7], rain: ['cloud', 0.3], deck: ['deckarm', 0.5] };
+
+const HOOP = 1.45; // how much larger than its model a hoop hangs over the road
 
 /** Paint for the rings that warn: seen through the growth, but never over a kart that stands in front. */
 function groundSign(colour, more) {
@@ -24,6 +26,9 @@ export class ItemModels {
     this.materials = materials;
     this.group = new THREE.Group();
     this.loose = new Map();
+    // An inked rim round every hoop, so that it stands out against sky, wheat and heather alike.
+    this.bold = new THREE.TorusGeometry(0.78, 0.1, 8, 40).translate(0, 1.25, 0);
+    this.ink = new THREE.MeshBasicMaterial({ color: '#2b1d10', side: THREE.BackSide });
     this.hoops = race.pickups.hoops.map((hoop) => this.#hang(hoop));
     const ring = (from, to) => new THREE.RingGeometry(from, to, 40).rotateX(-Math.PI / 2);
     this.ring = ring(0.86, 1);
@@ -61,7 +66,7 @@ export class ItemModels {
     root.rotation.y = hoop.heading;
     const ribbon = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff', emissiveIntensity: 0.5, roughness: 0.5, vertexColors: true });
     const ring = this.make('hoop', { ribbon });
-    root.add(ring);
+    root.add(ring, new THREE.Mesh(this.bold, this.ink));
     const things = {};
     for (const kind of Object.keys(SHOWN)) {
       const thing = this.shown(kind);
@@ -70,7 +75,7 @@ export class ItemModels {
       root.add(thing);
       things[kind] = thing;
     }
-    root.scale.setScalar(1.25);
+    root.scale.setScalar(HOOP);
     this.group.add(root);
     return { hoop, root, ribbon, things, size: 1 };
   }
@@ -152,7 +157,7 @@ export class ItemModels {
       h.ribbon.color.set(ITEM_COLOURS[kind]);
       h.ribbon.emissive.set(ITEM_COLOURS[kind]);
       h.root.visible = h.size > 0.02;
-      h.root.scale.setScalar(1.25 * (0.4 + 0.6 * h.size));
+      h.root.scale.setScalar(HOOP * (0.4 + 0.6 * h.size));
     }
     const seen = new Set();
     for (const thing of race.things) {
