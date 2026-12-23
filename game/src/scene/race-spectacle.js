@@ -55,11 +55,12 @@ export class RaceSpectacle {
     // Clippings part to both sides of the reel like a bow wave; far karts get by with a few.
     const me = this.race.karts[watched];
     const near = Math.max(0.15, 1 - Math.hypot(kart.x - me.x, kart.z - me.z) / 60);
-    const count = kart.mowing * dt * near * (kart.wideDeck > 0 ? 1050 : kart === me ? 800 : 420);
+    const count = kart.mowing * dt * near * (kart.wideDeck > 0 ? 1350 : kart === me ? 1080 : 560);
     for (let n = Math.floor(count + Math.random()); n > 0; n--) {
       const side = (Math.random() * 2 - 1) * wide;
       const out = Math.sign(side) * (1.8 + Math.random() * (kart === me ? 7 : 4.2));
       const up = Math.random();
+      const straw = Math.random() < 0.7;
       this.fly.flake({
         x: kart.x + fx * 1.05 - fz * side,
         y: kart.y + 0.35 + Math.random() * 0.3,
@@ -68,7 +69,8 @@ export class RaceSpectacle {
         vy: 1.6 + up * 4.2,
         vz: Math.cos(kart.heading) * kart.speed * (0.5 + up * 0.3) + fx * out,
         colour: pick(colours),
-        size: 0.09 + Math.random() * Math.random() * 0.24,
+        size: straw ? 0.18 + Math.random() * 0.26 : 0.09 + Math.random() * Math.random() * 0.24,
+        slim: straw ? 0.24 : 1,
         life: 0.5 + Math.random() * 0.5,
         drag: 1.1,
         fall: 11,

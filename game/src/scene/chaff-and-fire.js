@@ -80,14 +80,14 @@ export class ChaffAndFire {
   }
 
   #pool(size) {
-    return { next: 0, list: Array.from({ length: size }, () => ({ life: 0, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, r: 1, g: 1, b: 1, a: 1, size: 0.1, grow: 0, age: 0, full: 1, drag: 1, fall: 9, turn: 0, tumble: 0, glow: 0, streak: 0 })) };
+    return { next: 0, list: Array.from({ length: size }, () => ({ life: 0, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, r: 1, g: 1, b: 1, a: 1, size: 0.1, grow: 0, age: 0, full: 1, drag: 1, fall: 9, turn: 0, tumble: 0, glow: 0, streak: 0, slim: 1 })) };
   }
 
   #throw(pool, more) {
     const p = pool.list[pool.next];
     pool.next = (pool.next + 1) % pool.list.length;
     this.colour.set(more.colour ?? '#ffffff');
-    Object.assign(p, { grow: 0, drag: 1.5, fall: 9, glow: 0, streak: 0, a: 1, age: 0, turn: Math.random() * 6, tumble: (Math.random() - 0.5) * 22 }, more, { r: this.colour.r, g: this.colour.g, b: this.colour.b });
+    Object.assign(p, { grow: 0, drag: 1.5, fall: 9, glow: 0, streak: 0, slim: 1, a: 1, age: 0, turn: Math.random() * 6, tumble: (Math.random() - 0.5) * 22 }, more, { r: this.colour.r, g: this.colour.g, b: this.colour.b });
     p.full = p.life;
   }
 
@@ -116,7 +116,8 @@ export class ChaffAndFire {
         }
         at.position.set(p.x, p.y, p.z);
         at.rotation.set(p.turn, p.turn * 0.7, p.turn * 1.3);
-        at.scale.setScalar(p.size * Math.min(1, p.life * 3));
+        const size = p.size * Math.min(1, p.life * 3);
+        at.scale.set(size, size, size * p.slim); // a slim flake is a straw
         this.flakeMesh.setColorAt(i, colour.setRGB(p.r, p.g, p.b));
       } else {
         at.position.set(0, -99, 0);
