@@ -41,6 +41,7 @@ export class RaceHud {
     this.hand = root.querySelector('.hand');
     this.icon = this.hand.querySelector('canvas');
     this.call = root.querySelector('.call');
+    this.board = root.querySelector('.chart-board');
     this.keys = root.querySelector('.keys');
     this.hay = new HayMeter(root.querySelector('.hay'));
     this.dial = new SpeedDial(root.querySelector('.dial'), mapColours(plan.look));
@@ -72,9 +73,21 @@ export class RaceHud {
     this.call.textContent = text;
     if (more) this.call.append(Object.assign(document.createElement('small'), { textContent: more }));
     this.call.className = `call show ${tone}`;
-    void this.call.offsetWidth;
+    this.#fit();
     this.call.classList.add('pop');
     this.calling = seconds;
+  }
+
+  /** A long line shrinks until it sits between the lap counter and the map. */
+  #fit() {
+    const { call, board } = this;
+    call.style.fontSize = '';
+    const line = document.createRange();
+    line.selectNode(call.firstChild);
+    const { left, width } = call.getBoundingClientRect();
+    const room = 1.88 * (board.getBoundingClientRect().left - left - width / 2);
+    const wide = line.getBoundingClientRect().width;
+    if (room > 0 && wide > room) call.style.fontSize = `${(parseFloat(getComputedStyle(call).fontSize) * room) / wide}px`;
   }
 
   hear(event) {
@@ -149,8 +162,10 @@ export class RaceHud {
   /** When the moor's fire first stands across the road ahead, and when it waits before the line on the last lap: what it is good for. */
   #fireAhead(kart) {
     const { helper, track, lapsToRun } = this.race;
-    if (this.calling > 0 || helper?.kind !== 'moorfire' || helper.worth(kart.laps.along) === 1) return;
-    const last = kart.laps.done === lapsToRun - 1 && kart.laps.along > track.length * 0.83;
+    const { along, done } = kart.laps;
+    if (this.calling > 0 || helper?.kind !== 'moorfire' || helper.worth(along) === 1) return;
+    if (along > track.length * 0.95) return; // the lap call is about to speak
+    const last = done === lapsToRun - 1 && along > track.length * 0.83;
     if (last ? this.lastFire : this.firstFire) return;
     this.firstFire = true;
     this.lastFire = last;

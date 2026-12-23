@@ -187,7 +187,7 @@ export class GrowthBlades {
             float drift = noise21(at * 0.07 + 31.0) * 0.7 + noise21(at * 0.33) * 0.3;
             if (high < 0.2 || (drift < 0.5 && wild < 0.5)) transformed.y = -50.0;
           } else {
-            transformed.xz += face * shape.x * (0.45 + 0.55 * min(1.0, high * 1.6)) * (1.0 + 0.5 * wild);
+            transformed.xz += face * shape.x * (0.45 + 0.55 * min(1.0, high * 1.6)) * (1.0 + 0.5 * wild) * (1.0 - 0.62 * shorn * step(0.001, ears));
             if (high < 0.03) transformed.y = -50.0;
           }
           float patchy = noise21(at * 0.12) * 0.65 + noise21(at * 0.6) * 0.35;
