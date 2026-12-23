@@ -71,7 +71,7 @@ export class ChaseCamera {
     this.camera.position.set(x + Math.sin(clock * 71) * tremble, Math.max(floor, this.y + this.at.high) + Math.sin(clock * 83) * tremble, z + Math.cos(clock * 67) * tremble);
     this.look.set(at.x + fx * this.at.look, this.y + this.at.up, at.z + fz * this.at.look);
     this.camera.lookAt(this.look);
-    this.camera.rotateZ(kart.lean * 0.045);
+    this.camera.rotateZ(kart.lean * 0.1); // the land tips with the drift
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
   }
