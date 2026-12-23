@@ -204,7 +204,7 @@ const meadow = {
       dot(g, x + wide / 2, foot - 0.7, 0.17, '#6b6b72', 0.07);
     }
     // Rails across, where something is written.
-    for (const [y, high] of { map: [[0.42, 2.35]], dial: [[h - 2.75, 2.1]], rack: [[h - 4.55, 4.15]], board: [[0.9, h - 2]] }[kind] ?? []) {
+    for (const [y, high] of { map: [[0.42, 2.35], [h - 2.5, 2.05]], dial: [[h - 2.75, 2.1]], rack: [[h - 4.55, 4.15]], board: [[0.9, h - 2]] }[kind] ?? []) {
       trace(g, [[-0.75, y + 0.1], [w + 0.7, y - 0.1], [w + 0.75, y + high], [-0.7, y + high + 0.1]]);
       paint(g, shade(g, y, y + high, '#fffef8', '#efe3c4'));
       inside(g, () => {
@@ -218,7 +218,7 @@ const meadow = {
     if (kind === 'map' || kind === 'board') {
       tuft(g, -1.8, h + 1, 4.6, 2, dice);
       tuft(g, w - 2.6, h + 1, 4.4, 2, dice);
-    } else if (kind === 'dial') tuft(g, w - 2.4, h + 0.9, 4, 2, dice);
+    } else if (kind === 'dial') tuft(g, w - 1.5, h + 0.9, 3.6, 2, dice);
     else if (kind === 'rack') tuft(g, -1.8, h + 0.9, 3.8, 2, dice);
   },
 };

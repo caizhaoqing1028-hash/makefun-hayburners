@@ -63,10 +63,10 @@ export class RoadsideCamera {
     if (!this.spot) {
       this.rival = rival;
       const hand = Math.sign((rival ? rival.side : 0) - kart.side) || 1;
-      const p = this.track.place(kart.laps.along + (rival ? 13.6 : 11.5), kart.side + hand * (rival ? Math.max(3.3, Math.abs(rival.side - kart.side) + 0.6) : 3.3));
-      this.spot = new THREE.Vector3(p.x, p.y + 1.15, p.z);
+      const p = this.track.place(kart.laps.along + (rival ? 9.6 : 10), kart.side + hand * (rival ? Math.max(2.3, Math.abs(rival.side - kart.side) * 0.7 + 0.4) : 2.8));
+      this.spot = new THREE.Vector3(p.x, p.y + (rival ? 3.1 : 2.4), p.z); // high enough to see the chequers under the wheels
       this.look.copy(this.#winner(kart));
-      this.camera.fov = rival ? 52 : 56;
+      this.camera.fov = 60;
       this.shifted = { x: this.shift.x + (rival ? 0.035 : 0), y: this.shift.y };
       this.age = 0;
       this.far = Infinity;
