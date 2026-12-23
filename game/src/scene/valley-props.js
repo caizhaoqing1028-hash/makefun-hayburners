@@ -128,7 +128,7 @@ export class ValleyProps {
 
   #stand({ what, x, z, turn = 0, size = 1, afloat }) {
     const node = this.#take(what);
-    const y = afloat ?? this.track.heightAt(x, z) - 0.05;
+    const y = afloat ?? farHeight(this.track, x, z) - 0.05;
     node.position.set(x, y, z);
     node.rotation.y = turn;
     node.scale.setScalar(size);

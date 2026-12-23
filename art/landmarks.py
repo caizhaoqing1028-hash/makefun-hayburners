@@ -470,10 +470,76 @@ def scarepost():
     return join(p, "scarepost")
 
 
-made = [bigbarn(), elevator(), watertower(), balepile(), squarestack(), sunflower(), lavender(), cattails(), patchpumpkin(), *watermill(), stilthouse(), willow(), rowboat(), grandstand(), tractor(), duck(), scarepost()]
-REACH = {"bigbarn": 2.6, "elevator": 2.0, "watertower": 1.0, "watermill": 1.6, "stilthouse": 1.2, "willow": 1.4, "grandstand": 1.2, "tractor": 0.5, "watermill_wheel": 0.5, "balepile": 0.7, "squarestack": 0.6}
+def feather(root, way, long, wide, material, curl=0.5, seed=1):
+    """A long feather of painted board, bent over at the tip."""
+    way = Vector(way).normalized()
+    side = way.cross(Vector((1, 0, 0)))
+    side = Vector((1, 0, 0)) if side.length < 0.1 else Vector((1, 0, 0))
+    down = way.cross(side).normalized()
+    bm = bmesh.new()
+    rows = []
+    for k in range(9):
+        t = k / 8
+        mid = Vector(root) + way * long * t + down * curl * long * t * t
+        half = wide * (0.32 + 1.5 * t * (1 - t) + 0.34 * t) * (0.25 if k == 8 else 1)
+        rows.append([bm.verts.new(mid - side * half - down * 0.12 * half), bm.verts.new(mid + down * 0.1 * wide), bm.verts.new(mid + side * half - down * 0.12 * half)])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(2):
+            bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    ob = _finish(bm, "feather", material)
+    mod = ob.modifiers.new("solid", "SOLIDIFY")
+    mod.thickness = 0.12
+    mod.offset = 0
+    bake_mods(ob)
+    shade(ob, 40)
+    return ob
+
+
+def harvestcock():
+    """The harvest cock: the last sheaves of every summer bound into a bird as high as a house."""
+    r = random.Random(17)
+    p = [box((9.4, 7.0, 0.5), (0, 0.6, 0.3), "wood", 0.06, 1), box((8.0, 5.6, 0.5), (0, 0.6, 0.8), "wood", 0.06, 1)]
+    for s in (-1, 1):
+        p.append(tube([(s * 1.25, 0.5, 0.9), (s * 1.3, 0.3, 2.6), (s * 1.2, 0.6, 4.6)], 0.3, "hazard", 10, radii=[0.3, 0.26, 0.42], sub=4))
+        for a in (-0.7, 0, 0.7, 3.14):
+            tip = (s * 1.25 + 1.35 * math.sin(a), 0.5 - 1.35 * math.cos(a), 1.12)
+            p.append(tube([(s * 1.25, 0.5, 1.5), (s * 1.25 + 0.7 * math.sin(a), 0.5 - 0.7 * math.cos(a), 1.5), tip], 0.16, "hazard", 7, radii=[0.2, 0.16, 0.07], sub=3))
+    # breast, back and neck, wound round with cord
+    p.append(ball(1, (0, 0.5, 7.0), "thatch", (3.0, 3.9, 3.1), 4, wobble=0.03, seed=2))
+    p.append(ball(1, (0, -1.5, 8.2), "thatch", (2.45, 2.5, 2.7), 3, wobble=0.03, seed=3))
+    p.append(tube([(0, -1.6, 8.8), (0, -2.4, 11.0), (0, -2.5, 13.0), (0, -2.75, 14.6)], 1.6, "thatch", 18, radii=[2.25, 1.75, 1.35, 1.2], sub=5))
+    p.append(ball(1, (0, -2.95, 15.0), "thatch", (1.35, 1.6, 1.4), 3, wobble=0.02, seed=5))
+    for y, z, wide, tall, lean in ((-2.32, 10.7, 1.92, 1.92, 0.28), (-2.5, 12.6, 1.5, 1.5, 0.05), (0.9, 7.1, 3.12, 3.18, 1.5)):
+        p.append(tube([(wide * math.cos(a), y + tall * math.sin(a) * math.cos(lean), z + tall * math.sin(a) * math.sin(lean)) for a in (2 * pi * k / 16 for k in range(16))], 0.13, "barnred", 7, closed=True, sub=3))
+    for k in range(44):
+        a = k * 2.4
+        z = 10.2 + 0.055 * k
+        p.append(straw((1.9 * math.cos(a), -2.2 + 1.8 * math.sin(a), z), (math.cos(a) * 0.5, math.sin(a) * 0.5, -1), 7, 1.7, 0.25, seed=300 + k, thick=0.07))
+    # comb, beak, wattles, eyes
+    for k, (y, z, high) in enumerate([(-3.9, 16.1, 1.15), (-3.35, 16.5, 1.75), (-2.65, 16.55, 2.0), (-1.95, 16.3, 1.6)]):
+        p.append(ball(1, (0, y, z + high * 0.32), "hood", (0.28, 0.52, high * 0.72), 2, rot=(-0.25 + 0.2 * k, 0, 0)))
+    p.append(lathe([(0.62, 0), (0.42, 0.7), (0.0, 1.75)], (0, -4.25, 15.0), "hazard", 12, rot=(pi / 2 + 0.22, 0, 0)))
+    for s in (-1, 1):
+        p.append(ball(1, (s * 0.34, -4.15, 13.75), "hood", (0.34, 0.4, 0.95), 2))
+        p.append(ball(0.42, (s * 1.12, -3.5, 15.45), "cream", (0.55, 1, 1), 2))
+        p.append(ball(0.24, (s * 1.32, -3.6, 15.47), "button", (0.6, 1, 1), 2))
+        # wings of overlapping boards
+        for row in range(3):
+            for k in range(5 - row):
+                at = (s * (2.75 + 0.12 * row), -0.9 + k * 0.95 + row * 0.35, 8.5 - row * 1.0)
+                p.append(box((0.18, 1.12, 2.1), at, ("straw", "hazard", "barnred")[row], 0.09, 1, rot=(0.62 + 0.05 * k, s * 0.16, 0), taper=(1, 0.8)))
+    # the tail, an armful of long feathers
+    colours = ["duckhead", "canpaint", "duckhead", "tractorpaint", "barnred", "duckhead", "hazard", "canpaint", "duckhead"]
+    for k, colour in enumerate(colours):
+        lean = (k - 4) / 4
+        p.append(feather((lean * 0.9, 3.4, 8.3), (lean * 0.62, 0.85 - 0.25 * abs(lean), 1.0 + 0.25 * (1 - abs(lean))), 8.6 - 1.7 * abs(lean) + r.random() * 0.5, 0.95, colour, 0.42, k))
+    return join(p, "harvestcock")
+
+
+made = [bigbarn(), elevator(), watertower(), balepile(), squarestack(), sunflower(), lavender(), cattails(), patchpumpkin(), *watermill(), stilthouse(), willow(), rowboat(), grandstand(), tractor(), duck(), scarepost(), harvestcock()]
+REACH = {"harvestcock": 1.8, "bigbarn": 2.6, "elevator": 2.0, "watertower": 1.0, "watermill": 1.6, "stilthouse": 1.2, "willow": 1.4, "grandstand": 1.2, "tractor": 0.5, "watermill_wheel": 0.5, "balepile": 0.7, "squarestack": 0.6}
 AIRY = {"watermill_wheel", "duck"}
 for ob in made:
-    soot([ob], reach=REACH.get(ob.name, 0.25), rays=16 if ob.name in ("bigbarn", "elevator", "willow") else 24, floor=None if ob.name in AIRY else 0.0)
+    soot([ob], reach=REACH.get(ob.name, 0.25), rays=16 if ob.name in ("bigbarn", "elevator", "willow", "harvestcock") else 24, floor=None if ob.name in AIRY else 0.0)
 export(sys.argv[sys.argv.index("--") + 1])
 print("faces", {o.name: len(o.data.polygons) for o in made})

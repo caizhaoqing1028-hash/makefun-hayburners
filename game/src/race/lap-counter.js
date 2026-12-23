@@ -38,7 +38,7 @@ const POST = 12; // metres between the posts where everybody's time is taken
  *  while the kart is overdue at the next one. `order` runs from first to last, `posts` keeps the times. */
 export function timeBehind(order, clock, posts) {
   let most = 0;
-  for (const { laps } of order) {
+  for (const [i, { laps }] of order.entries()) {
     const post = Math.floor(laps.high / POST);
     if (post > laps.post) {
       laps.post = post;
@@ -46,7 +46,7 @@ export function timeBehind(order, clock, posts) {
       laps.late = clock - posts[post];
     }
     const overdue = clock - (posts[laps.post + 1] ?? clock);
-    most = Math.max(most, laps.finished > 0 ? laps.finished - order[0].laps.finished : Math.max(laps.late, overdue));
+    if (i > 0) most = Math.max(most, laps.finished > 0 ? laps.finished - order[0].laps.finished : Math.max(laps.late, overdue));
     laps.behind = most;
   }
 }

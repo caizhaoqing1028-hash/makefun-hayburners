@@ -41,6 +41,7 @@ export const harvestMile = {
     { what: 'sunflower', x: 74, z: -66, wide: 34, deep: 60, turn: 0.1, row: 1.9, gap: 1.15 },
   ],
   scenery: [
+    { what: 'harvestcock', x: 149, z: 50, turn: 0.55, size: 1.2 },
     { what: 'grandstand', x: 84, z: 105, turn: 0 }, { what: 'grandstand', x: 68, z: 107, turn: 0 }, { what: 'watertower', x: -96, z: 66, size: 1.25 }, { what: 'balepile', x: -112, z: 44, turn: 0.6 },
     { what: 'balepile', x: -4, z: 26, turn: -0.4, size: 1.2 }, { what: 'balepile', x: 20, z: 18, turn: 0.5 }, { what: 'balepile', x: -60, z: -26, turn: 0.2, size: 1.2 }, { what: 'balepile', x: 80, z: 18, turn: 1.4 },
     { what: 'tractor', x: 118, z: 20, turn: 2.6 }, { what: 'windmill', x: 78, z: 62, turn: 2.9, size: 1.5 }, { what: 'silo', x: -20, z: -92, size: 1.3 }, { what: 'silo', x: -26, z: -96, size: 1.3 }, { what: 'barn', x: -36, z: -88, turn: 1.7 },

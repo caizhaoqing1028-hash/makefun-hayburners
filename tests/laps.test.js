@@ -77,3 +77,16 @@ test('the chart after a race shows the places that were driven', () => {
     assert.deepEqual(clocks, [...clocks].sort((a, b) => a - b), `lap ${lap + 1} is out of order`);
   });
 });
+
+test('the seconds on the running order grow from the leader to the last, and end as the gaps at the line', () => {
+  const race = new KartRace({ track: TRACKS[1], drivers: SCARECROWS, seed: 9 });
+  while (!race.over && race.clock < 240) {
+    race.step();
+    if (race.clock < 6 || race.ticks % 30) continue;
+    const gaps = race.order.map((kart) => kart.laps.behind);
+    assert.equal(gaps[0], 0, 'nobody is ahead of the leader');
+    assert.deepEqual(gaps, [...gaps].sort((a, b) => a - b), `out of order at ${race.clock.toFixed(1)} s`);
+  }
+  const [first] = race.order;
+  for (const kart of race.order) assert.ok(Math.abs(kart.laps.behind - (kart.laps.finished - first.laps.finished)) < 1e-6);
+});
