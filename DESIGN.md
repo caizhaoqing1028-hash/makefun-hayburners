@@ -135,12 +135,12 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 
 | Named in the criteria | Where to see it |
 |---|---|
-| track, items, lap counter | picture 1: the wheat with the first two lanes in it, two brambles and a straw roller hanging in their hoops, LAP 1/3 |
+| track, items, lap counter | picture 1: the wheat with the first two lanes in it, bees, a wide deck and a rain cloud hanging in their hoops, bees in hand, LAP 1/3 |
 | karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, none hidden by another, all eight by name, the count at 3 and the race in seven words under it, the dial and the empty hand faded out |
 | a finish you can cross first | picture 4: Burl over the chequers first at 2:10.87, Pail still on them, 0.06 s behind |
-| lines worth learning, comebacks | picture 1: the lane the leaders took and the one Burl is cutting beside it, 0.3 s apart, with what that is worth on the next lap in one short sentence, and the leader stung, so that everything is open again; picture 3: from 8th to 1st through one gap; picture 4: the chart of the race, from 8th on the grid to 1st |
+| lines worth learning, comebacks | picture 1: the leader's lane and the one Burl is cutting beside it, 0.2 s apart, with what that is worth on the next lap in one short sentence; picture 3: from 8th to 1st through one gap; picture 4: the chart of the race, from 8th on the grid to 1st |
 | shortcuts you find by trying | picture 3: Burl out of the gap in the hedge that he has just cut open, 8th to 1st, the others beside him on the long way round, and the seconds it saves; one gap found under the map, one still a question mark; pictures 1 and 2: two question marks under the map, for what has not been found; picture 4: one found, by name, and the clue to the other |
 | drift, boost | picture 1: Burl broadside with a bale burning out of both pipes; picture 3: the sparks of a drift that is worth one bale so far; picture 4: hay burning as he crosses the line |
-| hits spin exactly once | picture 1: Cobb, stung, on his one loop, the bees round him |
+| hits spin exactly once | in play, not in these four: the kart goes round once, its reel mows the circle, and nothing can touch it for a while after (`karts/spin-once.js`, `tests/one-loop.test.js`) |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |
