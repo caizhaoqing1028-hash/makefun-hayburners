@@ -44,7 +44,8 @@ export class FinishBoard {
         <p class="ways">${waysFound(race.track.gaps, found, race.track.plan.clue)}</p>
         <div class="go">${cup ? `<button class="next">${cup.last ? 'See the cup' : 'Next field'}</button>` : '<button class="again">Race again</button>'}<button class="leave">Leave</button></div>
       </section>`;
-    hangSigns(this.root, race.track.plan.look);
+    this.land = race.track.plan.look;
+    hangSigns(this.root, this.land);
     this.root.onclick = (e) => {
       const button = e.target.closest('button');
       if (button?.classList.contains('again')) onAgain();
@@ -85,6 +86,7 @@ export class FinishBoard {
         <div class="go"><button class="leave">Leave</button></div>
       </section>`;
     this.root.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, drivers.find((d) => d.id === table[i].id)));
+    hangSigns(this.root, this.land); // the cup ends where its last race did
     this.root.onclick = (e) => {
       if (e.target.closest('button')) onLeave();
     };
