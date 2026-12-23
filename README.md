@@ -93,4 +93,5 @@ drive laps backwards to see that nobody is paid for it.
 [DESIGN.md](DESIGN.md) tells how the idea was chosen. [ASSETS.md](ASSETS.md) lists what is in the
 game folder: every model is baked by the Blender scripts in `art/`.
 
-MIT licence.
+Made for the [best kart racer game](https://make.fun/bounty/best-kart-racer-game-20261222-1600) bounty
+on make.fun. MIT licence.
