@@ -165,30 +165,32 @@ def torso():
 
 
 def face(y, z, w=0.09, size=0.035, smile=True, tilt=0.0):
-    """Button eyes and a stitched smile on the front (-Y)."""
+    """Button eyes with a glint in them and a stitched smile on the front (-Y)."""
     p = []
     for s in (-1, 1):
         p.append(cyl(size, 0.02, (s * w, y, z), "button", axis="Y", steps=16, bevel=0.006))
-        p.append(tube([(s * w - size * 0.5, y - 0.013, z - size * 0.5), (s * w + size * 0.5, y - 0.013, z + size * 0.5)], 0.004, "twine", steps=5, sub=2))
-        p.append(tube([(s * w - size * 0.5, y - 0.013, z + size * 0.5), (s * w + size * 0.5, y - 0.013, z - size * 0.5)], 0.004, "twine", steps=5, sub=2))
+        p.append(ball(size * 0.3, (s * w + size * 0.32, y - 0.011, z + size * 0.36), "petal", (1, 0.4, 1), 1))
     if smile:
-        pts = [(math.sin(a) * 0.11, y + 0.012 * abs(math.sin(a)) * 4 * 0.3 - 0.004, z - 0.06 - math.cos(a) * 0.05) for a in (-1.1, -0.6, 0, 0.6, 1.1)]
-        p.append(tube(pts, 0.008, "button", steps=6))
-        for q in pts:
-            p.append(box((0.008, 0.012, 0.04), q, "button", 0.002, 1))
+        pts = [(math.sin(a) * 0.115, y + 0.036 * abs(math.sin(a)) ** 3 - 0.004, z - 0.03 - math.cos(a) * 0.09) for a in (-1.4, -1.05, -0.7, -0.35, 0, 0.35, 0.7, 1.05, 1.4)]
+        p.append(tube(pts, 0.011, "button", steps=6))
+        for q in pts[1:-1:3]:
+            p.append(box((0.01, 0.014, 0.034), q, "button", 0.002, 1))
     return p
 
 
-def hat(z, r=0.32, band="trim"):
-    return [lathe([(0.0, 0.17), (0.1, 0.165), (0.145, 0.13), (0.165, 0.02), (0.18, 0.0), (r * 0.8, -0.015), (r, 0.02), (r * 0.99, 0.035), (r * 0.8, 0.002), (0.17, 0.02)], (0, 0, z), "straw", 30, rot=(-0.12, 0.05, 0)),
-            lathe([(0.168, 0.02), (0.176, 0.025), (0.166, 0.07), (0.158, 0.07)], (0, 0, z), band, 30, rot=(-0.12, 0.05, 0))]
+def hat(z, r=0.32, band="trim", back=0.0, push=0.12):
+    """A straw hat, pushed back off the forehead so the face shows from above."""
+    at, rot = (0, back, z), (-push, 0.05, 0)
+    return [lathe([(0.0, 0.17), (0.1, 0.165), (0.145, 0.13), (0.165, 0.02), (0.18, 0.0), (r * 0.8, -0.015), (r, 0.02), (r * 0.99, 0.035), (r * 0.8, 0.002), (0.17, 0.02)], at, "straw", 30, rot=rot),
+            lathe([(0.168, 0.02), (0.176, 0.025), (0.166, 0.07), (0.158, 0.07)], at, band, 30, rot=rot)]
 
 
 def heads():
     out = []
     # Burl: a stuffed sack under a straw hat
     p = [lathe([(0, -0.02), (0.07, -0.02), (0.075, 0.03), (0.17, 0.09), (0.195, 0.2), (0.175, 0.31), (0.1, 0.37), (0, 0.38)], (0, 0, 0), "sack", 26)]
-    p += hat(0.31) + face(-0.187, 0.21)
+    p += hat(0.31, back=0.03, push=0.36) + face(-0.187, 0.215, 0.085, 0.045)
+    p += [ball(0.04, (s * 0.137, -0.135, 0.15), "blush", (1, 0.4, 0.85), 2) for s in (-1, 1)]
     p.append(tube([(math.cos(a) * 0.078, math.sin(a) * 0.078, 0.02) for a in (2 * pi * k / 8 for k in range(8))], 0.014, "twine", closed=True, sub=3, steps=6))
     for k in range(9):
         a = 0.35 + k * 0.31

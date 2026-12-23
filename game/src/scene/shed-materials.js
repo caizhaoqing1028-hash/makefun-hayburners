@@ -89,7 +89,7 @@ export class ShedMaterials {
   constructor() {
     const straw = grain(256, strawGrain);
     straw.repeat.set(2.2, 2.2);
-    const sack = grain(128, weave('#cfa873', '#8d6a3d', '#efd3a0', 4));
+    const sack = grain(128, weave('#e8c691', '#b8925c', '#fff0cf', 4));
     sack.repeat.set(5, 5);
     const cloth = grain(64, weave('#dddddd', '#a9a9a9', '#ffffff', 4));
     cloth.repeat.set(7, 7);
@@ -108,6 +108,7 @@ export class ShedMaterials {
       leather: plain('#6b3a22', 0.6),
       denim: { color: '#3d5f9a', map: cloth, roughness: 0.9 },
       button: plain('#17130f', 0.35),
+      blush: plain('#f0805a', 0.8),
       clay: plain('#cf6a3c', 0.75),
       petal: plain('#ffffff', 0.7),
       yolk: plain('#ffc51f', 0.6),

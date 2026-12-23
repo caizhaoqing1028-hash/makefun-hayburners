@@ -9,7 +9,7 @@ const STANDS = {
   low: { back: 4.3, high: 2.15, look: 4.2, up: 1.05, turn: 0 },
   high: { back: 7.4, high: 4.7, look: 4.8, up: 0.4, turn: 0 },
   ring: { back: 4.6, high: 5.4, look: 0.4, up: 0.2, turn: 0 }, // over the crop circle of a hit
-  behind: { back: 4.2, high: 2.8, look: -9, up: 0.2, turn: Math.PI - 0.3 },
+  behind: { back: 4.4, high: 2.6, look: -9, up: 0.3, turn: Math.PI - 0.2 },
 };
 
 export class ChaseCamera {

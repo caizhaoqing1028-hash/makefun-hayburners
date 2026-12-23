@@ -70,6 +70,7 @@ export class RaceScene {
     this.rush = 0;
     eyeLight.value = this.look.eyeLight;
     this.focus = Math.max(0, race.hero);
+    this.camera = this.chase.camera; // whichever of the two filmed the last frame
     stage.open(this.scene, this.chase.camera, this.look);
   }
 
@@ -100,6 +101,7 @@ export class RaceScene {
       const pose = { x: mix('x'), y: mix('y'), z: mix('z'), loopX: mix('loopX'), loopZ: mix('loopZ'), facing: a.facing + turn * blend };
       this.poses[i] = pose;
       this.karts[i].solid = i === this.focus;
+      this.karts[i].watcher = i === this.focus ? this.camera.position : null;
       this.karts[i].pose(pose, kart, race.track, dt, this.time);
       maps.shared.crowd.value[i].set(pose.x, pose.z, kart.air ? 0 : 1, 0);
     });
@@ -130,6 +132,7 @@ export class RaceScene {
     else this.roadside.circle(seen, this.race.track, dt);
     const riding = this.view === 'chase' && !waiting;
     const { camera } = riding ? this.chase : this.roadside;
+    this.camera = camera;
     const reach = riding ? 22 : 0;
     this.sky.follow({ x: seen.x + Math.sin(seen.heading) * reach, y: seen.y, z: seen.z + Math.cos(seen.heading) * reach }, camera, this.time);
     this.lanterns.step({ x: seen.x + Math.sin(seen.heading) * 9, z: seen.z + Math.cos(seen.heading) * 9 }, this.time);

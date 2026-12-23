@@ -28,6 +28,9 @@ export class KartModel {
     torso.position.set(0, -0.48, 0.16);
     this.head = take(`head_${driver.head}`);
     this.head.position.set(0, 0.5, 0);
+    this.head.rotation.order = 'YXZ';
+    this.chin = 0;
+    this.watcher = null; // the place of the camera that watches this kart, if one does
     this.crow.add(torso, this.head);
     this.body.add(this.crow);
     this.steering = new THREE.Group();
@@ -85,6 +88,18 @@ export class KartModel {
     this.squashSpeed -= amount;
   }
 
+  /** A scarecrow looks back at whoever films it from close in front. */
+  #meetEyes(pose) {
+    if (!this.watcher) return null;
+    const dx = this.watcher.x - pose.x;
+    const dz = this.watcher.z - pose.z;
+    const off = Math.atan2(dx, dz) - pose.facing;
+    const turn = Math.atan2(Math.sin(off), Math.cos(off));
+    const away = Math.hypot(dx, dz);
+    if (away > 12 || Math.abs(turn) > 1.3) return null;
+    return { turn: Math.max(-0.9, Math.min(0.9, turn)), up: Math.min(0.4, Math.atan2(this.watcher.y - pose.y - 1.4, away) * 0.8) };
+  }
+
   /** `pose` is the kart's place blended between two ticks; `kart` is its live state. */
   pose(pose, kart, track, dt, clock) {
     const { root, body } = this;
@@ -109,8 +124,10 @@ export class KartModel {
     body.rotation.set(-this.nod * 0.07 - (kart.air ? 0.07 : 0), 0, kart.lean * 0.17 + (kart.drift ? 0.05 * kart.drift : 0));
     this.crow.rotation.z = ease(this.crow.rotation.z, -kart.wheel * 0.2 - kart.lean * 0.25, 7, dt);
     this.crow.rotation.x = ease(this.crow.rotation.x, this.nod * -0.16, 6, dt);
-    this.head.rotation.y = ease(this.head.rotation.y, -kart.wheel * 0.4 + (kart.spin.busy ? Math.sin(clock * 30) * 0.5 : 0), 8, dt);
-    this.head.rotation.x = Math.sin(clock * 17 + kart.id * 2) * 0.03 * buzz;
+    const eyes = kart.spin.busy ? null : this.#meetEyes(pose);
+    this.head.rotation.y = ease(this.head.rotation.y, eyes ? eyes.turn : -kart.wheel * 0.4 + (kart.spin.busy ? Math.sin(clock * 30) * 0.5 : 0), 8, dt);
+    this.chin = ease(this.chin, eyes ? eyes.up : 0, 8, dt);
+    this.head.rotation.x = Math.sin(clock * 17 + kart.id * 2) * 0.03 * buzz - this.chin;
     this.steeringRim.rotation.y = kart.wheel * 1.5;
     this.reel.rotation.x += (4 + Math.abs(kart.speed) * 1.3) * dt;
     this.bales.forEach((bale, i) => {

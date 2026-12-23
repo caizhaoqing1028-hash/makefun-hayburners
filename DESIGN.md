@@ -104,12 +104,12 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 
 | Named in the criteria | Where to see it |
 |---|---|
-| track, items, lap counter | picture 1: road, kerbs, the row of hoops with the thing itself in each, LAP 1/3 |
-| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 2 |
+| track, items, lap counter | picture 1: road, kerbs, a hoop with the bramble burr hanging in it, bees in hand, LAP 1/3 |
+| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 3 |
 | a finish you can cross first | picture 4: Burl first through the gantry at 2:08.95, Rosie 0.22 s behind |
 | lines worth learning, comebacks | picture 1: the lanes mown so far; picture 4: from 8th on the grid to 1st |
 | short cuts you find by trying | picture 1: through the hole in the hedge, first to mow Goldfinch Row; the map draws only gaps already mown |
-| drift, boost | picture 1: the slide into the gap; pictures 3 and 4: tyre marks and flames |
-| hits spin exactly once | picture 3: one crop circle, and who did it |
+| drift, boost | pictures 3 and 4: a kart on fire, the marks its wheels leave, the flame out of both chimneys |
+| hits spin exactly once | picture 3: one crop circle, the bees flying off, and who sent them |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |
