@@ -41,8 +41,8 @@ const TONGUE_FRAGMENT = /* glsl */ `
     float a = smoothstep(0.03, 0.24, heat) * smoothstep(0.0, 0.06, up);
     if (a < 0.01) discard;
     vec3 c = mix(vec3(0.78, 0.07, 0.01), vec3(1.0, 0.27, 0.02), smoothstep(0.06, 0.42, heat));
-    c = mix(c, vec3(1.0, 0.72, 0.2) * 1.5, smoothstep(0.46, 0.95, heat));
-    gl_FragColor = vec4(c * a * 1.5, a * 0.62);
+    c = mix(c, vec3(1.0, 0.62, 0.12) * 1.35, smoothstep(0.46, 0.95, heat));
+    gl_FragColor = vec4(c * a * 1.35, a * 0.72);
   }`;
 
 const PLUME_VERTEX = /* glsl */ `

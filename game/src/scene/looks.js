@@ -89,7 +89,7 @@ export const LOOKS = {
     cut: { light: '#ecca94', dark: '#b98f60' },
     hay: '#f2a8de',
     soil: '#4c362e',
-    ash: { light: '#6f656f', dark: '#171316' },
+    ash: { light: '#3d343c', dark: '#0b080a' },
     smoke: '#5c4660',
     flowers: ['#ffffff', '#ffdcf5', '#ffc4ea', '#fff2c4'],
     gapFlower: '#ffd21f',

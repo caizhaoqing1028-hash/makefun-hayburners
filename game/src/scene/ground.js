@@ -73,6 +73,8 @@ export function layGround(track, maps, look) {
         float ember = ash * smoothstep(0.62 + 0.2 * smoothstep(0.0, 14.0, behind), 0.95, coal) * (0.75 + 0.25 * sin(clock * 2.3 + coal * 40.0)) * exp(-max(0.0, behind) / 11.0) * (0.25 + 0.75 * near);
         float warmth = exp(-abs(behind) / 1.7);
         diffuseColor.rgb = land;`)
+      // Ash is soot: no sheen on it, not even against the sun.
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 *= 1.0 - 0.94 * ash; material.specularColorBlended *= 1.0 - 0.94 * ash;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += (vec3(1.0, 0.2, 0.02) * ember * 2.6 + vec3(1.0, 0.3, 0.05) * warmth * 0.5) * step(-9000.0, fireX);');
   };
   const land = new THREE.Mesh(geometry, material);
