@@ -4,9 +4,10 @@ import { throwBramble, stepBramble } from './bramble.js';
 import { sendBees, stepBees } from './bees.js';
 import { sendRain, stepRain } from './rain-cloud.js';
 import { foldOutDeck } from './wide-deck.js';
+import { stepBale } from './dropped-bale.js';
 
 const LET_GO = { roller: throwRoller, bramble: throwBramble, bees: sendBees, rain: sendRain, deck: foldOutDeck };
-const MOVE = { roller: stepRoller, bramble: stepBramble, bees: stepBees, rain: stepRain };
+const MOVE = { roller: stepRoller, bramble: stepBramble, bees: stepBees, rain: stepRain, bale: stepBale };
 
 export function useItem(kart, back, race) {
   const kind = kart.item;

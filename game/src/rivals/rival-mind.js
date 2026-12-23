@@ -3,6 +3,7 @@
 import { LineChoice } from './line-choice.js';
 import { gripTurn, DRIFT_TURN } from '../karts/steer-and-drift.js';
 import { whenToThrow } from './when-to-throw.js';
+import { whenToDrop } from './when-to-drop.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -13,7 +14,7 @@ export class RivalMind {
     this.dice = dice;
     this.temper = kart.driver.temper;
     this.line = new LineChoice(kart, race, dice);
-    this.stick = { steer: 0, gas: 1, brake: 0, drift: false, use: false, back: false };
+    this.stick = { steer: 0, gas: 1, brake: 0, drift: false, use: false, back: false, drop: false };
     this.start = 0.05 + dice() * 0.3; // how long the lights take to register
     this.wobble = 0;
     this.sloppy = 0;
@@ -45,6 +46,7 @@ export class RivalMind {
     this.#pace(turn, aim, dt);
     this.#unstick(angle, dt);
     whenToThrow(this, dt);
+    whenToDrop(this, dt);
     return stick;
   }
 

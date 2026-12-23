@@ -2,6 +2,7 @@
 import * as THREE from '../../vendor/three.min.js';
 
 export const ITEM_COLOURS = { roller: '#ffb01f', bramble: '#ff3d9a', bees: '#ffe11a', rain: '#3aa0ff', deck: '#ff4a26' };
+const BALE_ON_ROAD = 2.15; // times its size on the rack, so it reads from three lanes away
 const SHOWN = { roller: ['roller', 0.42], bramble: ['seed', 1.15], bees: ['jar', 1.05], rain: ['cloud', 0.3], deck: ['deckarm', 0.62] };
 
 /** Paint for the rings that warn: seen through the growth, but never over a kart that stands in front. */
@@ -18,7 +19,7 @@ function groundSign(colour) {
 export class ItemModels {
   constructor(race, parts, kartParts, materials) {
     this.race = race;
-    this.parts = { ...parts, deckarm: kartParts.deckarm };
+    this.parts = { ...parts, deckarm: kartParts.deckarm, bale: kartParts.bale };
     this.materials = materials;
     this.group = new THREE.Group();
     this.loose = new Map();
@@ -66,8 +67,8 @@ export class ItemModels {
     let model = this.loose.get(thing.id);
     if (model) return model;
     model = new THREE.Group();
-    const mark = () => {
-      const sign = new THREE.Mesh(this.ring, groundSign(ITEM_COLOURS[thing.type]));
+    const mark = (colour = ITEM_COLOURS[thing.type]) => {
+      const sign = new THREE.Mesh(this.ring, groundSign(colour));
       sign.renderOrder = 4;
       this.group.add(sign);
       return sign;
@@ -95,6 +96,11 @@ export class ItemModels {
       cloud.scale.setScalar(1.7);
       model.add(cloud);
       model.userData.sign = mark();
+    } else if (thing.type === 'bale') {
+      model.userData.bale = this.make('bale');
+      model.userData.bale.scale.setScalar(BALE_ON_ROAD);
+      model.add(model.userData.bale);
+      model.userData.sign = mark(this.race.karts[thing.owner].driver.paint);
     }
     this.group.add(model);
     this.loose.set(thing.id, model);
@@ -151,6 +157,13 @@ export class ItemModels {
         sign.visible = prey && Math.hypot(prey.x - thing.x, prey.z - thing.z) < 26;
         if (prey) sign.position.set(prey.x, prey.y + 0.3, prey.z);
         sign.scale.setScalar(1.7 + Math.sin(clock * 14) * 0.2);
+      } else if (thing.type === 'bale') {
+        const down = Math.min(1, thing.age / 0.5);
+        const { bale } = model.userData;
+        bale.position.y = (1 - down) * 0.8 + Math.abs(Math.sin(down * 7)) * 0.3 * (1 - down);
+        bale.rotation.set((1 - down) * 6, thing.heading + 0.5 + thing.id, 0);
+        sign.position.set(thing.x, thing.y + 0.25, thing.z);
+        sign.scale.setScalar(1.45 + Math.sin(clock * 10) * 0.08);
       } else if (thing.type === 'rain') {
         const ground = track.heightAt(thing.x, thing.z);
         sign.visible = thing.there;

@@ -8,8 +8,8 @@ const ease = (v, goal, rate, dt) => v + (goal - v) * (1 - Math.exp(-rate * dt));
 const STANDS = {
   low: { back: 4.3, high: 2.15, look: 4.2, up: 1.05, turn: 0 },
   high: { back: 7.4, high: 4.7, look: 4.8, up: 0.4, turn: 0 },
-  ring: { back: 5.9, high: 4.7, look: 0.4, up: 0.2, turn: 0 }, // over the crop circle of a hit
-  behind: { back: 5.2, high: 4.4, look: -7, up: 0.2, turn: Math.PI - 0.3 },
+  ring: { back: 4.6, high: 5.4, look: 0.4, up: 0.2, turn: 0 }, // over the crop circle of a hit
+  behind: { back: 4.2, high: 2.8, look: -9, up: 0.2, turn: Math.PI - 0.3 },
 };
 
 export class ChaseCamera {

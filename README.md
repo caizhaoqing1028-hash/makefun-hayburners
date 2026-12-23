@@ -6,7 +6,7 @@
 [![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
-![Burl breaks through the kerb into Miller's Cut and takes the lead while the others go the long way round](screenshots/1-cover.jpg)
+![Burl swings through the hole in the hedge and is the first to mow Goldfinch Row, with five karts chasing on the road behind](screenshots/1-cover.jpg)
 
 Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a mowing
 reel on the nose, and whoever drives somewhere first cuts the road open for everybody else.
@@ -20,6 +20,9 @@ fast, but it gives you nothing.
   bend: ride the lane for speed, or mow the growth beside it for hay.
 - **Drift to mow wide, let go to burn.** The longer the drift, the more bales burn, up to three.
   With an empty rack the engine only coughs.
+- **Every bale is a choice: burn it, or drop it.** A bale kicked off the rack lies in the lane behind
+  you, ringed in your colour. Whoever runs into it stumbles, but a kart on fire goes straight through
+  and burns the longer for it. The same hay is the leader's speed and the leader's wall.
 - **The leader pays the drag, the chasers ride the lane.** That is the whole catch-up. No kart has a
   hidden top speed.
 - **Short cuts are overgrown gaps in the hedge.** No sign points at them, but violet flowers grow
@@ -33,7 +36,8 @@ fast, but it gives you nothing.
 |---|---|---|
 | Drive, brake | W S or up, down | A, B |
 | Steer | A D or left, right | stick |
-| Hop and drift | hold Space or Shift in a bend | shoulders |
+| Hop and drift, let go to burn hay | hold Space or Shift in a bend | shoulders |
+| Drop a bale behind you | Q | d-pad down |
 | Use an item (hold brake: drop it behind you) | E, X or a click | X |
 | Look behind | hold C | Y |
 | Low or high camera | V | |

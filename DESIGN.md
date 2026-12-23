@@ -15,6 +15,7 @@ Everything else hangs off that rule:
 |---|---|
 | Racing line | The good line does not exist on lap 1. The field mows it. On lap 2 you may ride it (fast, no hay) or mow beside it (slower, hay). |
 | Drift | A sideways kart mows a wider swath, so a drift through fresh growth is the quickest way to load hay. Letting go burns bales as boost. No hay, no boost. |
+| Hay | Every bale is a choice. Burn it for speed, or kick it off the rack into the lane, where it trips whoever follows. A kart on fire goes straight through and burns the longer, so the answer to a wall of hay is hay. |
 | Leading | The leader opens the road, so the leader pays the drag. The chasers ride the lane. That is the catch-up, and it is honest: no hidden speed for anybody. |
 | Items | They act on the growth: a roller follows the cut lane, bees lose you in tall growth, a rain cloud regrows the lane, a wide deck opens a road. |
 | Shortcuts | They are overgrown gaps, and only there do violet flowers grow. The first kart through loses time; after that the gap is open to all, on this lap and every later one. Every gap passes one row of hoops by and has a wide deck hanging inside, so the short way also chooses your item for you. |
@@ -100,12 +101,12 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 
 | Named in the criteria | Where to see it |
 |---|---|
-| track, items, lap counter | picture 1: road, kerbs, two hoops with the rain cloud in them, LAP 1/3 |
-| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the lights at 3 |
-| a finish you can cross first | picture 4: Burl first through the gantry, 0.18 s ahead |
+| track, items, lap counter | picture 1: road, kerbs, the row of hoops with the thing itself in each, LAP 1/3 |
+| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 2 |
+| a finish you can cross first | picture 4: Burl first through the gantry at 2:08.95, Rosie 0.22 s behind |
 | lines worth learning, comebacks | picture 1: the lanes mown so far; picture 4: from 8th on the grid to 1st |
-| short cuts you find by trying | picture 1: into Miller's Cut, from the pack to 1st; the map draws only gaps already mown |
-| drift, boost | pictures 3 and 4: tyre marks, sparks, flames |
+| short cuts you find by trying | picture 1: through the hole in the hedge, first to mow Goldfinch Row; the map draws only gaps already mown |
+| drift, boost | picture 1: the slide into the gap; pictures 3 and 4: tyre marks and flames |
 | hits spin exactly once | picture 3: one crop circle, and who did it |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |

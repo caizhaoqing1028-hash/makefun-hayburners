@@ -5,6 +5,7 @@ import { startLaps, countLaps, placeKarts } from './lap-counter.js';
 import { Kart } from '../karts/kart.js';
 import { Pickups } from '../items/pickups.js';
 import { useItem, stepItems } from '../items/use-item.js';
+import { dropBale } from '../items/dropped-bale.js';
 import { RivalMind } from '../rivals/rival-mind.js';
 import { MowField } from '../growth/mow-field.js';
 import { makeHelper } from '../track/helpers.js';
@@ -13,7 +14,7 @@ import { makeDice } from './dice.js';
 
 export const TICK = 1 / 60;
 export const COUNTDOWN = 3.6;
-const IDLE = { steer: 0, gas: 0, brake: 0, drift: false, use: false, back: false };
+const IDLE = { steer: 0, gas: 0, brake: 0, drift: false, use: false, back: false, drop: false };
 
 export class KartRace {
   constructor({ track, drivers, hero = -1, laps, seed = 1, calm = 0 }) {
@@ -70,6 +71,8 @@ export class KartRace {
       if (racing) hands = kart.id === this.hero && !this.selfDriven && kart.laps.finished === 0 ? stick : this.minds[kart.id].decide(TICK);
       if (hands.use && !kart.usedHeld && kart.laps.finished === 0) useItem(kart, hands.back, this);
       kart.usedHeld = hands.use;
+      if (hands.drop && !kart.dropHeld && kart.laps.finished === 0) dropBale(kart, this);
+      kart.dropHeld = hands.drop;
       kart.step(hands, this.track, this.field, TICK);
     }
     bumpKarts(this.karts);

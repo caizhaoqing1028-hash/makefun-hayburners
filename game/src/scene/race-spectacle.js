@@ -165,6 +165,15 @@ export class RaceSpectacle {
       case 'burst':
         this.#burst(event.x, event.y, event.z, [hay, '#ffe9a0', '#c99b3c'], 90, 7);
         break;
+      case 'stumble':
+        this.models[kart.id].bounce(3);
+        this.#burst(event.x, event.y, event.z, [hay, '#ffe9a0', '#c99b3c'], 80, 6);
+        if (mine) camera.jolt(0.6);
+        break;
+      case 'fed':
+        this.#burst(event.x, event.y, event.z, [hay, '#ffd23a', '#ff7a12'], 80, 8);
+        if (mine) camera.jolt(0.25);
+        break;
       case 'snap':
       case 'sprout':
         this.#burst(event.x, event.y, event.z, ['#c2187a', '#7a2f5c', '#5b7f2c', '#ff9ecb'], 40, 5);

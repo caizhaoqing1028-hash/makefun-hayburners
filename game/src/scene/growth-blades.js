@@ -93,6 +93,8 @@ export class GrowthBlades {
       heart: { value: new THREE.Color(look.flowerHeart ?? '#ffcc22') },
       ears: { value: look.growth.ears ?? 0 },
       tall: { value: look.growth.tall ?? 1 },
+      reaped: { value: look.reaped?.short ?? 0 }, // how much of the growth beyond the fences is already in
+      reapedTip: { value: new THREE.Color(look.reaped?.light ?? '#ffffff') },
       through: { value: new THREE.Vector3(0, 1, 0) }, // where the sun is, for light shining through blades
     };
     const dice = makeDice(77);
@@ -121,7 +123,7 @@ export class GrowthBlades {
         .replace('#include <common>', /* glsl */ `#include <common>
           ${MAP_WORDS}
           attribute vec4 shape; attribute vec2 lean; attribute vec2 square;
-          uniform vec3 root, tip, dry, gapRoot, gapTip, gapFlower; uniform vec3 flowers[4]; uniform vec4 crowd[8]; uniform float ears, tall; uniform vec3 heart;
+          uniform vec3 root, tip, dry, gapRoot, gapTip, gapFlower; uniform vec3 flowers[4]; uniform vec4 crowd[8]; uniform float ears, tall, reaped; uniform vec3 heart, reapedTip;
           varying vec3 vBlade; varying float vUp;`)
         .replace('#include <begin_vertex>', /* glsl */ `
           vec2 at = square + position.xz;
@@ -130,7 +132,8 @@ export class GrowthBlades {
           float grown = texture2D(growthMap, spot).r;
           float wild = place.a;
           float kerb = (place.g * 255.0 - 128.0) / 12.0;
-          float full = place.r * 1.6 * tall;
+          float beyond = smoothstep(0.1, 0.9, (place.b * 255.0 - 128.0) / 12.0) * step(0.001, reaped) * (1.0 - wild);
+          float full = place.r * 1.6 * tall * (1.0 - beyond * reaped);
           float high = full * position.y * smoothstep(0.08, 0.95, grown + (hash21(at * 7.3) - 0.5) * 0.12);
           high = mix(max(high, 0.0), 0.0, step(-0.32, kerb) * step(kerb, 0.42) * (1.0 - wild));
           float up = shape.y;
@@ -168,6 +171,8 @@ export class GrowthBlades {
           float patchy = noise21(at * 0.12) * 0.65 + noise21(at * 0.6) * 0.35;
           vec3 low = mix(root, gapRoot, wild);
           vec3 top = mix(mix(tip, dry, smoothstep(0.35, 0.85, patchy) * 0.75), mix(gapTip, dry, lean.y * 0.5), wild);
+          low = mix(low, reapedTip * 0.72, beyond);
+          top = mix(top, reapedTip, beyond);
           vBlade = mix(low, top * (0.86 + 0.28 * lean.y), pow(up, mix(1.15, 0.75, ears)) * thin);
           if (bloom > 0.5) vBlade = mix(flowers[int(mod(floor(noise21(at * 0.045 + 7.0) * 9.0) + step(0.86, lean.y), 4.0))], gapFlower, step(0.5, wild)) * (0.62 + 0.42 * min(1.0, shape.x));
           if (bloom > 1.5) vBlade = heart;

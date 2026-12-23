@@ -1,9 +1,8 @@
-// After the line: place, time, laps, places won back, short cuts found, and what everyone else did.
+// After the line: from which place to which, time, laps, short cuts found, and what everyone else did.
 import { clockText, ordinal } from '../hud/race-hud.js';
 import { drawHead } from './head-badges.js';
 import { POINTS } from '../race/three-field-cup.js';
 
-/** "Miller's Cut, 1 still hidden": what this driver has found on this track, in this race or before. */
 /** Names the short cuts already found and gives the clue to the rest: only gaps grow violet flowers. */
 function waysFound(gaps, found) {
   const names = gaps.filter((_, i) => found[i]).map((gap) => `<b>${gap.name}</b>`);
@@ -11,6 +10,8 @@ function waysFound(gaps, found) {
   if (!names.length) return 'none yet, look by the violet flowers';
   return names.join(' and ') + (left ? `, ${left} more by violet flowers` : '');
 }
+
+const big = (place) => `${place}<i>${ordinal(place)}</i>`;
 
 export class FinishBoard {
   constructor(root) {
@@ -27,11 +28,11 @@ export class FinishBoard {
     const won = place === 1;
     this.root.innerHTML = `
       <section class="board ${won ? 'won' : ''}">
-        <div class="headline"><b>${place}<i>${ordinal(place)}</i></b><span>${won ? 'First over the line' : place <= 3 ? 'On the hay' : 'Home in one piece'}</span></div>
+        <div class="headline">${from === place ? '' : `<b class="from">${big(from)}</b><u></u>`}<b>${big(place)}</b><span>${won ? 'First over the line' : place <= 3 ? 'On the hay' : 'Home in one piece'}</span></div>
         <dl>
           <div><dt>Race</dt><dd>${clockText(finished)}${news.race ? '<em>best yet</em>' : ''}</dd></div>
           <div><dt>Best lap</dt><dd>${clockText(best)}${news.lap ? '<em>best yet</em>' : ''}</dd></div>
-          <div><dt>From the grid</dt><dd>${from}<sup>${ordinal(from)}</sup> to ${place}<sup>${ordinal(place)}</sup></dd></div>
+          <div class="gap"></div>
         </dl>
         <ul class="laps">${times.map((t, i) => `<li class="${t === best ? 'best' : ''}">Lap ${i + 1}<b>${clockText(t)}</b></li>`).join('')}</ul>
         <p class="ways">Short cuts found: ${waysFound(race.track.gaps, found)}</p>
@@ -59,6 +60,9 @@ export class FinishBoard {
     if (!table) return;
     table.innerHTML = race.order.map((kart, i) => `<li class="${kart.id === race.hero ? 'me' : ''}"><i>${i + 1}</i><canvas width="64" height="64"></canvas><span>${kart.driver.name}</span><b>${kart.laps.finished ? clockText(kart.laps.finished) : 'still out'}</b>${cup ? `<em>+${POINTS[i]}</em>` : ''}</li>`).join('');
     table.querySelectorAll('canvas').forEach((canvas, i) => drawHead(canvas, race.order[i].driver));
+    const me = race.karts[race.hero].laps;
+    const other = race.order[me.place === 1 ? 1 : 0].laps.finished;
+    if (other) this.root.querySelector('.gap').innerHTML = `<dt>${me.place === 1 ? 'Won by' : 'Behind first'}</dt><dd>${Math.abs(other - me.finished).toFixed(2)} s</dd>`;
   }
 
   /** The end of a cup: the points, and who stands on the hay. */

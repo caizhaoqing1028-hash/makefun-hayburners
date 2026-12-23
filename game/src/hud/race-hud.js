@@ -1,6 +1,7 @@
-// Lap, place, the item in hand and the map: nothing else stays on screen while driving.
+// Lap, place, the hay on the rack, the item in hand and the map: nothing else stays on screen while driving.
 import { MownMap } from './mown-map.js';
 import { drawItemIcon } from './item-icons.js';
+import { HayMeter } from './hay-meter.js';
 
 const STRUCK_BY = { roller: 'Rolled over by', bees: 'Stung by', bramble: 'Tangled by' };
 const ENDINGS = ['th', 'st', 'nd', 'rd'];
@@ -16,6 +17,7 @@ export class RaceHud {
       <div class="lap"><small>LAP</small><b></b><i></i></div>
       <canvas class="map" width="440" height="440"></canvas>
       <div class="place"><b></b><i></i></div>
+      <canvas class="hay" width="230" height="158"></canvas>
       <div class="hand"><canvas width="220" height="220"></canvas><kbd>E</kbd></div>
       <div class="call"></div>
       <div class="keys"></div>`;
@@ -28,10 +30,11 @@ export class RaceHud {
     this.icon = this.hand.querySelector('canvas');
     this.call = root.querySelector('.call');
     this.keys = root.querySelector('.keys');
+    this.hay = new HayMeter(root.querySelector('.hay'));
     this.map = new MownMap(root.querySelector('.map'), race);
     this.shown = {};
     this.calling = 0;
-    this.keys.innerHTML = '<span><kbd>W</kbd> or <kbd>↑</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> steer</span><span>let go: burn hay for a boost, <kbd>E</kbd> uses an item</span>';
+    this.keys.innerHTML = '<span><kbd>W</kbd> drive</span><span>hold <kbd>Space</kbd> in a bend: drift and mow wide</span><span><kbd>Q</kbd> drops a bale</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span>let go: burn hay for a boost</span><span><kbd>E</kbd> uses an item</span>';
   }
 
   #set(key, value, apply) {
@@ -40,8 +43,9 @@ export class RaceHud {
     apply(value);
   }
 
-  say(text, seconds = 1.6, tone = '') {
+  say(text, seconds = 1.6, tone = '', more = '') {
     this.call.textContent = text;
+    if (more) this.call.append(Object.assign(document.createElement('small'), { textContent: more }));
     this.call.className = `call show ${tone}`;
     void this.call.offsetWidth;
     this.call.classList.add('pop');
@@ -51,7 +55,10 @@ export class RaceHud {
   hear(event) {
     const { race } = this;
     if (event.kind === 'struck' && event.from === race.hero && event.kart !== race.hero) this.say(`Got ${race.karts[event.kart].driver.name}!`, 1.3, 'got');
+    if (event.kind === 'stumble' && event.from === race.hero && event.kart !== race.hero) this.say(`${race.karts[event.kart].driver.name} hit your bale!`, 1.3, 'got');
     if (event.kart !== race.hero) return;
+    if (event.kind === 'stumble') this.say(event.from === race.hero ? 'Your own bale!' : `${race.karts[event.from].driver.name}'s bale!`, 1.3, 'ouch');
+    if (event.kind === 'fed') this.say('Burnt a bale!', 1.1, 'got');
     if (event.kind === 'struck') {
       const thrower = race.karts[event.from];
       this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.5, 'ouch');
@@ -61,7 +68,14 @@ export class RaceHud {
       this.say('No hay left: mow some', 2, 'tip');
     }
     if (event.kind === 'lap') this.say(event.lap === race.lapsToRun ? 'Last lap' : `Lap ${event.lap}`);
-    if (event.kind === 'found') this.say(`You found ${race.track.gaps[event.gap].name}`, 2.4, 'find');
+    if (event.kind === 'found') this.#found(race.track.gaps[event.gap]);
+  }
+
+  /** Whoever comes first pays for the short cut and opens it to all the others. */
+  #found(gap) {
+    const { field } = this.race;
+    const cut = gap.samples.filter((p) => field.isCut(p[0], p[1])).length / gap.samples.length;
+    this.say(`You found ${gap.name}`, 2.4, 'find', cut < 0.5 ? 'first through mows it open for everybody' : 'somebody has mown it open');
   }
 
   draw(dt) {
@@ -88,6 +102,7 @@ export class RaceHud {
       this.hand.classList.toggle('full', v !== null);
       drawItemIcon(this.icon, v);
     });
+    this.hay.draw(kart.rack);
     // Facing back along the road for more than a moment.
     const way = race.track.place(kart.laps.along).heading - kart.heading;
     this.backwards = Math.cos(way) < -0.35 && kart.speed > 3 && !kart.spin.busy ? (this.backwards ?? 0) + dt : 0;

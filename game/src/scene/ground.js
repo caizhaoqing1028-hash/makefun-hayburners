@@ -18,12 +18,15 @@ export function layGround(track, maps, look) {
     cutDark: { value: new THREE.Color(look.cut.dark) },
     soil: { value: new THREE.Color(look.soil) },
     hayTint: { value: new THREE.Color(look.hay) },
+    reaped: { value: look.reaped ? 1 : 0 },
+    reapedLight: { value: new THREE.Color(look.reaped?.light ?? '#ffffff') },
+    reapedDark: { value: new THREE.Color(look.reaped?.dark ?? '#ffffff') },
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, maps.shared, paint);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLand = (modelMatrix * vec4(position, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${MAP_WORDS}\nvarying vec3 vLand; uniform vec3 root, tip, dry, cutLight, cutDark, soil, hayTint;`)
+      .replace('#include <common>', `#include <common>\n${MAP_WORDS}\nvarying vec3 vLand; uniform vec3 root, tip, dry, cutLight, cutDark, soil, hayTint, reapedLight, reapedDark; uniform float reaped;`)
       .replace('#include <color_fragment>', /* glsl */ `
         vec2 spot = mapSpot(vLand.xz);
         float ragged = (noise21(vLand.xz * 5.0) - 0.5) * 0.28;
@@ -50,6 +53,11 @@ export function layGround(track, maps, look) {
         float away = smoothstep(18.0, 80.0, reach);
         vec3 sward = mix(mix(root, tip, 0.18 + 0.2 * fine), mix(root, mix(tip, dry, broad * 0.6), 0.62 + 0.25 * fine), away);
         vec3 land = mix(mown, sward, stand);
+        // Beyond the fences the harvest is in and the grass comes up in long stripes: the road is the crop still standing.
+        float beyond = smoothstep(0.1, 0.9, (place.b * 255.0 - 128.0) / 12.0) * reaped * (1.0 - place.a);
+        float row = smoothstep(-0.35, 0.35, sin((vLand.x * 0.42 + vLand.z * 0.91 + 2.5 * noise21(vLand.xz * 0.02)) * 0.85));
+        vec3 aftermath = mix(reapedDark, reapedLight, clamp(row * 0.55 + broad * 0.42 + (fine - 0.5) * 0.4 * near, 0.0, 1.0));
+        land = mix(land, aftermath, beyond);
         land = mix(land, soil * (0.75 + 0.45 * fine), smoothstep(0.75, 0.1, abs(kerb)) * 0.85 * (1.0 - place.a));
         diffuseColor.rgb = land;`);
   };

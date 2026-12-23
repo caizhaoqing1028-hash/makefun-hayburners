@@ -14,6 +14,7 @@ export class LineChoice {
     this.gap = null;
     this.asked = -1;
     this.settled = false;
+    this.swerve = false; // a bale lies right ahead: steer for a nearer point, and sooner
   }
 
   choose(dt, wobble) {
@@ -29,10 +30,12 @@ export class LineChoice {
     this.think -= dt;
     if (this.think <= 0) {
       this.think = 0.12;
+      this.swerve = false;
       this.goal = this.#weigh(here);
     }
-    this.side += Math.max(-7 * dt, Math.min(7 * dt, this.goal - this.side));
-    const reach = 7 + kart.speed * 0.42;
+    const step = (this.swerve ? 14 : 7) * dt;
+    this.side += Math.max(-step, Math.min(step, this.goal - this.side));
+    const reach = (7 + kart.speed * 0.42) * (this.swerve ? 0.6 : 1);
     const p = track.place(here.along + reach, 0);
     const room = p.half - 1.1;
     const q = track.place(here.along + reach, Math.max(-room, Math.min(room, this.side + wobble)));
@@ -71,7 +74,7 @@ export class LineChoice {
     return pick;
   }
 
-  /** Karts, thickets, sheep and rollers to steer round, and hoops worth steering for. */
+  /** Karts, thickets, bales, sheep and rollers to steer round, and hoops worth steering for. */
   #inTheWay(here, side, reach) {
     const { kart, race } = this;
     const { track } = race;
@@ -89,6 +92,15 @@ export class LineChoice {
       if (p && p.d < 14) cost += Math.max(0, 1 - Math.abs(p.side - side) / 2.4) * 1.6;
     }
     for (const thing of race.things) {
+      if (thing.type === 'bale') {
+        // On fire it is fuel, otherwise it is in the way.
+        const p = ahead(thing.x, thing.z);
+        if (!p) continue;
+        const fuel = kart.rack.burning > 0.4;
+        cost += Math.max(0, 1 - Math.abs(p.side - side) / 2.6) * (fuel ? -1 : 5);
+        if (!fuel && p.d < 26 && Math.abs(p.side - here.side) < 2) this.swerve = true;
+        continue;
+      }
       if (thing.type !== 'bramble' && !(thing.type === 'roller' && thing.way < 0)) continue;
       const p = ahead(thing.x, thing.z);
       if (p) cost += Math.max(0, 1 - Math.abs(p.side - side) / 4) * 5;

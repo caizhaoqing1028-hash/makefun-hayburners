@@ -138,6 +138,12 @@ export class KartSounds {
         say({ from: 950, to: 190, seconds: 0.85, loud: 0.22, shape: 'triangle' });
         gust({ from: 500, to: 120, seconds: 0.25, loud: 0.7, kind: 'lowpass' });
         break;
+      case 'drop': gust({ from: 300, to: 90, seconds: 0.16, loud: 0.45, kind: 'lowpass' }); break;
+      case 'stumble':
+        gust({ from: 340, to: 80, seconds: 0.22, loud: 0.7, kind: 'lowpass' });
+        gust({ from: 2400, to: 500, seconds: 0.4, loud: 0.35 });
+        break;
+      case 'fed': gust({ from: 300, to: 3400, seconds: 0.6, loud: 0.6, width: 0.7 }); break;
       case 'burst': gust({ from: 1400, to: 300, seconds: 0.4, loud: 0.5 }); break;
       case 'knock': gust({ from: 260, to: 110, seconds: 0.12, loud: 0.25 + event.hard * 0.4, kind: 'lowpass' }); break;
       case 'wall': gust({ from: 420, to: 130, seconds: 0.18, loud: 0.3 + event.hard * 0.4, width: 1.5 }); break;

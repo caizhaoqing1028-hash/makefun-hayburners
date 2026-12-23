@@ -27,7 +27,7 @@ export const harvestMile = {
     { along: 0.1, sides: [-5, 0, 5] },
     { along: 0.2955, sides: [-4.5, 0, 4.5] },
     { along: 0.44, sides: [-4, 0, 4] },
-    { along: 0.62, sides: [-4.5, 4.5] },
+    { along: 0.545, sides: [-5, -2.5, 0, 2.5, 5] }, // right beside the hole in the hedge: a full hand, or the short cut
     { along: 0.76, sides: [-4, 0, 4] },
     { along: 0.91, sides: [-4, 4] },
   ],

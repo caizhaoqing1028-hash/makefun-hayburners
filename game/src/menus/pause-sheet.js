@@ -14,7 +14,7 @@ export class PauseSheet {
         <button class="again">Start over</button>
         <button class="mute">${muted ? 'Sound on' : 'Sound off'}</button>
         <button class="leave">Leave the race</button>
-        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows drive. Hold <kbd>Space</kbd> in a bend to drift, let go to burn hay. <kbd>E</kbd> uses an item, <kbd>S</kbd>+<kbd>E</kbd> throws it behind. Hold <kbd>C</kbd> to look back, <kbd>V</kbd> changes the view.</p>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows drive. Hold <kbd>Space</kbd> in a bend to drift, let go to burn hay. <kbd>Q</kbd> drops a bale behind you instead. <kbd>E</kbd> uses an item, <kbd>S</kbd>+<kbd>E</kbd> throws it behind. Hold <kbd>C</kbd> to look back, <kbd>V</kbd> changes the view.</p>
       </section>`;
     const act = { back: onBack, again: onAgain, leave: onLeave };
     this.root.onclick = (e) => {
