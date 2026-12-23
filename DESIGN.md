@@ -40,6 +40,8 @@ you cut yourself is the reward.
 ## Feel targets
 
 - Throttle to 95 % of top speed in about 3 s; a lap is about 33 to 50 s; a race is 3 laps.
+- The start is the first drift key of the race: stoked under the lamps and let go on "Mow!", the bale
+  on the rack burns for 0.7 s. Let go early and it is lost, late and it stays for the first bend.
 - Mown ground 1.00 of top speed, growth on the road 0.84, wild growth in a gap 0.44.
 - Drift: hop on press, body angle held by the stick, three charge steps that show in the colour of
   the sparks at the rear wheels, release burns up to that many bales.
@@ -104,12 +106,12 @@ Measured by `tests/gaps.test.js`, in seconds against the same stretch of road al
 
 | Named in the criteria | Where to see it |
 |---|---|
-| track, items, lap counter | picture 1: road, kerbs, a hoop with the bramble burr hanging in it, bees in hand, LAP 1/3 |
-| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 3 |
-| a finish you can cross first | picture 4: Burl first through the gantry at 2:08.95, Rosie 0.22 s behind |
+| track, items, lap counter | picture 1: road, kerbs, a wide deck and a rain cloud hanging in their hoops, bees in hand, LAP 1/3 |
+| karts on a grid | picture 2: eight karts in chalked boxes behind the chequered line, the count at 2, smoke over those who stoke their first bale |
+| a finish you can cross first | picture 4: Burl first through the gantry at 2:06.75, Gourdon 0.90 s behind |
 | lines worth learning, comebacks | picture 1: the lanes mown so far; picture 4: from 8th on the grid to 1st |
 | short cuts you find by trying | picture 1: through the hole in the hedge, first to mow Goldfinch Row; the map draws only gaps already mown |
-| drift, boost | pictures 3 and 4: a kart on fire, the marks its wheels leave, the flame out of both chimneys |
+| drift, boost | picture 4: hay burning out of both chimneys; picture 3: the marks the wheels leave |
 | hits spin exactly once | picture 3: one crop circle, the bees flying off, and who sent them |
 | clear edges, karts by colour, items read before they hit | all four |
 | source split by job | `race/`, `karts/`, `growth/`, `items/`, `rivals/`, `track/` first |

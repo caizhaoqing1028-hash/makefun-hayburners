@@ -6,7 +6,7 @@
 [![Rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/rank.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 [![Reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/caizhaoqing1028-hash/makefun-hayburners/reward.svg)](https://make.fun/c/best-kart-racer-game-20261222-1600)
 
-![Burl leaves the road through the hole in the hedge and is the first to mow Goldfinch Row, while the pack stays on the road behind](screenshots/1-cover.jpg)
+![Burl leaves the road through the hole in the hedge and is the first to mow Goldfinch Row, with Skep on his tail and the others still on the road](screenshots/1-cover.jpg)
 
 Every summer the valley roads grow over. On race day eight scarecrows roll out karts with a mowing
 reel on the nose, and whoever drives somewhere first cuts the road open for everybody else.
@@ -20,6 +20,8 @@ fast, but it gives you nothing.
   bend: ride the lane for speed, or mow the growth beside it for hay.
 - **Drift to mow wide, let go to burn.** The longer the drift, the more bales burn, up to three.
   With an empty rack the engine only coughs.
+- **The first bale is yours before the start.** Hold the drift key while the lamps count and it
+  smoulders; let go on "Mow!" and you leave the line on fire. Too early and it has smoked away.
 - **Every bale is a choice: burn it, or drop it.** A bale kicked off the rack lies in the lane behind
   you, ringed in your colour. Whoever runs into it stumbles, but a kart on fire goes straight through
   and burns the longer for it. The same hay is the leader's speed and the leader's wall.
@@ -37,6 +39,7 @@ fast, but it gives you nothing.
 | Drive, brake | W S or up, down | A, B |
 | Steer | A D or left, right | stick |
 | Hop and drift, let go to burn hay | hold Space or Shift in a bend | shoulders |
+| Flame start | hold Space under the lamps, let go on "Mow!" | shoulders |
 | Drop a bale behind you | Q | d-pad down |
 | Use an item (hold brake: drop it behind you) | E, X or a click | X |
 | Look behind | hold C | Y |
@@ -81,7 +84,8 @@ from a seed, so a race can be run again exactly, in the browser or in a test. `s
 node --test tests/*.test.js
 ```
 
-The tests run whole races on all three tracks, time every gap closed and open against the road,
+The tests run whole races on all three tracks, let go of the first bale too early, on the word and
+too late, time every gap closed and open against the road,
 measure both ways through the big bends, turn a struck kart round and check it comes out where it
 went in, run karts into dropped bales with and without fire, race a kart against its own ghost, and
 drive laps backwards to see that nobody is paid for it.

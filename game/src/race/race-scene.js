@@ -122,7 +122,7 @@ export class RaceScene {
     const seen = { ...pose, looping: kart.spin.busy ? kart.spin.way : 0, heading: kart.heading, speed: kart.speed, lean: kart.lean, drift: kart.drift, air: kart.air, kerb: kart.kerb, rack: kart.rack, laps: kart.laps };
     let rush = 0;
     const waiting = this.view === 'chase' && this.race.clock < SWEEP_ENDS;
-    if (waiting) this.roadside.grid(this.race.clock);
+    if (waiting) this.roadside.grid(this.race.clock, kart);
     else if (this.view === 'chase') {
       this.chase.follow(seen, this.race.track, dt, this.time);
       this.rush += ((kart.rack.burning > 0 ? 1 : 0) - this.rush) * Math.min(1, dt * 7);

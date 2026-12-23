@@ -35,6 +35,7 @@ export class RaceSpectacle {
       this.#mowing(kart, dt, watched);
       this.#sliding(kart, dt);
       this.#burning(kart, i, dt);
+      if (kart.smoulder > 0) this.#smouldering(kart, i, dt);
       const shield = this.shields[i];
       shield.visible = kart.spin.shield > 0;
       shield.position.set(kart.x, kart.y + 0.7, kart.z);
@@ -104,6 +105,17 @@ export class RaceSpectacle {
       for (let n = 0; n < 3; n++) this.fly.flake({ x: kart.x + fx, y: kart.y + 0.3 + Math.random() * 0.5, z: kart.z + fz, vx: -fz * out * (3 + Math.random() * 6) + fx * 3, vy: 3.5 + Math.random() * 4.5, vz: fx * out * (3 + Math.random() * 6) + fz * 3, colour: pick([this.look.hay, this.look.growth.dry, this.look.growth.tip, '#fff0b8']), size: 0.14 + Math.random() * 0.2, life: 0.8 + Math.random() * 0.7, drag: 1.4 });
     }
     if (spinning && Math.random() < dt * 60) this.fly.puff({ x: kart.x, y: kart.y + 0.3, z: kart.z, vx: (Math.random() - 0.5) * 5, vy: 1.5, vz: (Math.random() - 0.5) * 5, colour: this.look.dust, a: 0.34, size: 0.8, grow: 2.6, life: 0.8, fall: -0.4 });
+  }
+
+  /** On the grid: the bale smokes out of both chimneys, thicker the longer it is stoked. */
+  #smouldering(kart, i, dt) {
+    const { body } = this.models[i];
+    for (const mouth of MOUTHS) {
+      if (Math.random() > dt * (14 + 30 * kart.smoulder)) continue;
+      const p = body.localToWorld(this.way.copy(mouth));
+      const glow = Math.random() < 0.3 * kart.smoulder;
+      this.fly.puff({ x: p.x, y: p.y, z: p.z, vx: (Math.random() - 0.5) * 0.8, vy: 1.6 + Math.random() * 1.4, vz: (Math.random() - 0.5) * 0.8, colour: glow ? '#ffb62e' : '#fbf6ea', a: glow ? 0.95 : 0.36, size: glow ? 0.1 : 0.24, grow: glow ? 0 : 1.1, life: 0.8, fall: -0.9, glow: glow ? 1 : 0 });
+    }
   }
 
   #burning(kart, i, dt) {

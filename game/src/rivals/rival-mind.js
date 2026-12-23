@@ -16,15 +16,23 @@ export class RivalMind {
     this.line = new LineChoice(kart, race, dice);
     this.stick = { steer: 0, gas: 1, brake: 0, drift: false, use: false, back: false, drop: false };
     this.start = 0.05 + dice() * 0.3; // how long the lights take to register
+    // Most of them stoke the first bale. The steady ones let go on the word, the careless ones do not.
+    this.stoking = dice() < 0.7 - 0.45 * race.calm ? -1 - dice() : 9;
+    this.letGo = 0.06 + (dice() + dice() - 1) * (0.16 + 0.5 * this.temper.slips);
     this.wobble = 0;
     this.sloppy = 0;
     this.hold = 0;
     this.stuck = 0;
   }
 
+  /** Does this driver hold the drift key at this moment of the countdown? */
+  stokes(clock) {
+    return clock > this.stoking && clock < this.letGo;
+  }
+
   decide(dt) {
     const { kart, race, stick, temper } = this;
-    if (race.clock < this.start) {
+    if (race.clock < this.start && kart.rack.burning === 0) {
       Object.assign(stick, { gas: 0, steer: 0, drift: false, use: false });
       return stick;
     }

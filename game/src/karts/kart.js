@@ -13,7 +13,7 @@ export class Kart {
     this.build = driver.build;
     Object.assign(this, { x: spot.x, y: spot.y, z: spot.z, heading: spot.heading });
     Object.assign(this, { speed: 0, wheel: 0, lean: 0, lift: 0, air: false, airTime: 0, pushX: 0, pushZ: 0, scrape: 0 });
-    Object.assign(this, { drift: 0, driftTime: 0, driftHeld: false, thick: 0, kerb: 0, gap: -1, wideDeck: 0, wet: 0, caught: 0, mowing: 0 });
+    Object.assign(this, { drift: 0, driftTime: 0, driftHeld: false, thick: 0, kerb: 0, gap: -1, wideDeck: 0, wet: 0, caught: 0, mowing: 0, smoulder: 0 });
     this.rack = new HayRack();
     this.spin = new SpinOnce();
     this.item = null;

@@ -43,14 +43,17 @@ export class RoadsideCamera {
     this.#aim();
   }
 
-  /** Before the lights: from the standing growth past the line, a long lens rises over it until all eight karts show. */
-  grid(clock) {
-    const t = Math.min(1, Math.max(0, (clock + 3.6) / 2.2));
-    const p = this.track.place(11.5 + t * 3, 8.4 - t * 1.4);
-    const q = this.track.place(-7.4 - t * 1.6, 1.4 - t * 1.2);
-    this.camera.position.set(p.x, p.y + 2.2 + t * 2, p.z);
-    this.look.set(q.x, q.y + 0.9 - t * 0.1, q.z);
-    this.camera.fov = 25 - t * 3.4;
+  /** Before the start: runs back along the grid, from all eight karts to the player's own, face first. */
+  grid(clock, kart) {
+    const run = Math.min(1, Math.max(0, (clock + 3.5) / 2.1));
+    const t = run * run * (3 - 2 * run);
+    const hand = kart.side < 0 ? -1 : 1;
+    const box = kart.laps.total;
+    const from = this.track.place(11.5 + (box + 5.6 - 11.5) * t, hand * 8.2 + (kart.side + hand * 3.1 - hand * 8.2) * t);
+    const to = this.track.place(-7.4 + (box - 8 + 7.4) * t, hand * (1.4 - 2.6 * t));
+    this.camera.position.set(from.x, from.y + 2.3 + Math.sin(t * Math.PI) * 0.8, from.z);
+    this.look.set(to.x, to.y + 0.9 - t * 0.4, to.z);
+    this.camera.fov = 27 + t * 21;
     this.#aim();
   }
 

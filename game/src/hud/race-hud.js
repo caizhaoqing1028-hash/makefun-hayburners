@@ -67,7 +67,8 @@ export class RaceHud {
       const thrower = race.karts[event.from];
       this.say(thrower && thrower.id !== race.hero ? `${STRUCK_BY[event.by] ?? 'Hit by'} ${thrower.driver.name}!` : `Your own ${event.by}!`, 1.5, 'ouch');
     }
-    if (event.kind === 'cough' && !this.told) {
+    if (event.kind === 'cough' && event.early) this.say('Too early!', 1.1, 'ouch');
+    else if (event.kind === 'cough' && !this.told) {
       this.told = true;
       this.say('No hay left: mow some', 2, 'tip');
     }
@@ -98,7 +99,7 @@ export class RaceHud {
     const kart = race.karts[race.hero];
     if (race.clock < 0) {
       const n = Math.ceil(-race.clock);
-      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count'));
+      if (n <= 3) this.#set('count', n, () => this.say(String(n), 0.9, 'count', n === 3 ? 'hold Space, let go on Mow!' : ''));
     } else if (race.clock < 1) this.#set('count', 0, () => this.say('Mow!', 1, 'count'));
     this.#set('keys', race.clock > HINTS[0] && race.clock < HINTS[1], (on) => this.keys.classList.toggle('show', on));
     this.#set('lap', Math.min(kart.laps.done + 1, race.lapsToRun), (v) => {

@@ -1,6 +1,7 @@
 // One race from the grid to the last kart home, stepped sixty times a second.
 // It draws nothing and hears nothing, so the tests run the very same race the player does.
 import { gridSpot } from './start-grid.js';
+import { FlameStart } from './flame-start.js';
 import { startLaps, countLaps, placeKarts } from './lap-counter.js';
 import { Kart } from '../karts/kart.js';
 import { Pickups } from '../items/pickups.js';
@@ -27,6 +28,7 @@ export class KartRace {
     this.field = new MowField(track);
     this.field.openStart(-44, 1.5);
     this.karts = drivers.map((driver, slot) => new Kart(slot, driver, gridSpot(track, slot)));
+    this.flameStart = new FlameStart(this.karts);
     this.minds = this.karts.map((kart) => new RivalMind(kart, this, makeDice(seed * 97 + kart.id * 13 + 5)));
     this.pickups = new Pickups(track, this.dice, drivers.length > 1);
     this.helper = makeHelper(track, makeDice(seed + 41));
@@ -68,7 +70,9 @@ export class KartRace {
     for (const kart of this.karts) {
       kart.events.length = 0;
       let hands = IDLE;
-      if (racing) hands = kart.id === this.hero && !this.selfDriven && kart.laps.finished === 0 ? stick : this.minds[kart.id].decide(TICK);
+      const played = kart.id === this.hero && !this.selfDriven && kart.laps.finished === 0;
+      if (racing) hands = played ? stick : this.minds[kart.id].decide(TICK);
+      this.flameStart.step(kart, played ? stick.drift : this.minds[kart.id].stokes(this.clock), this.clock, TICK);
       if (hands.use && !kart.usedHeld && kart.laps.finished === 0) useItem(kart, hands.back, this);
       kart.usedHeld = hands.use;
       if (hands.drop && !kart.dropHeld && kart.laps.finished === 0) dropBale(kart, this);
